@@ -1,0 +1,14 @@
+{
+  "description": "Contracts a run used that are not in web-current.manifest.json.",
+  "runs": {
+    "LayerZero f8ab1c9f through the web app": {
+      "CBZO4NGZJA5UCWCT54KL5MFQLGJR5PMGH3CVJA3UFOWBUG3OAV2MC7EB": "LayerZero treasury created through the app"
+    },
+    "Axelar 910636fa through the web app": {
+      "CBSPLLAOLEY2AEYMXYXT7NGZD5GE35HKCG6K5HAQ4QLSKFIZ3UQLE45E": "Axelar treasury created through the app"
+    },
+    "Axelar 9a7044fb through the web app": {
+      "CBSPLLAOLEY2AEYMXYXT7NGZD5GE35HKCG6K5HAQ4QLSKFIZ3UQLE45E": "Axelar treasury created through the app"
+    }
+  }
+}

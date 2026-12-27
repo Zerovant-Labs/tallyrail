@@ -12,7 +12,7 @@ E03_CRATES=(orbitra-rail-cctp orbitra-soroban-cctp)
 E04_CRATES=(orbitra-rail-layerzero orbitra-soroban-layerzero)
 E05_CRATES=(orbitra-rail-axelar orbitra-soroban-axelar)
 E06_CRATES=(orbitra-rail-common orbitra-api orbitra-indexer)
-E07_CRATES=(orbitra-agent tallyrail-sdk orbitra)
+E07_CRATES=(orbitra-agent tallyrail-sdk tallyrail-example)
 
 E03_ROUTES=(cctp-stellar-sepolia-usdc-v1 cctp-sepolia-stellar-usdc-v1)
 E04_ROUTES=(oft-stellar-sepolia-orblz-v1)

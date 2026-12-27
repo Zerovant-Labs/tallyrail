@@ -6,7 +6,7 @@
       "action": "RELEASE_STOP",
       "reason": "BUILD_DIGEST_MISMATCH",
       "present": true,
-      "digest": "61de735bc75f0befa337f60dd4ee26524bd3d768376f4bf3cf6bf7acf58823b4",
+      "digest": "cf6cada6cf62f7ceb209fad8544d6b1a8f14c2efcd8b17a15ae799dc60667b58",
       "files": [
         {
           "path": "Cargo.toml",
@@ -14,7 +14,7 @@
         },
         {
           "path": "package.json",
-          "sha256": "e547fb901fb8f4334ec854ef05ba13a8385734a378326c2c35a1ca0312124c05"
+          "sha256": "7790a2295c92e39dbf174f08c38614c6caf79f5df7f764e7a47905b72e481486"
         },
         {
           "path": "pnpm-workspace.yaml",
@@ -31,7 +31,7 @@
       "action": "RELEASE_STOP",
       "reason": "CODE_DIGEST_MISMATCH",
       "present": true,
-      "digest": "f5976044caa3ba6cdfd922237e755063b25f65a5df45dff286a9c910980bdbae",
+      "digest": "60af96a8f081119e0c0b532ae36bb734a89acea3168abc9854d5a6253e2de5dc",
       "files": [
         {
           "path": "apps/web/app/about/page.tsx",
@@ -1503,7 +1503,7 @@
         },
         {
           "path": "scripts/verify-worker.sh",
-          "sha256": "b75d4e0e7c653fc1a8a05ba8a6e769707d25a0cbe6ec14359622730310003596"
+          "sha256": "8906edbe76977c6ee5bce541fe2f6c72445b6a9a155355f57415401831a5c926"
         },
         {
           "path": "scripts/web-evidence.mjs",
@@ -2025,5 +2025,5 @@
       "files": []
     }
   },
-  "matrixDigest": "a3c1687183e2dcfc8077e1d1023e7faf560eb3969b956909e97385b60ec4311a"
+  "matrixDigest": "2b35df479b0f56a0d222813558f21007feacce1c38e458544be978950a863436"
 }

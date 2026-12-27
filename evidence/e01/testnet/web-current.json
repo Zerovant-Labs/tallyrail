@@ -1,7 +1,7 @@
 {
   "schema": "orbitra.web-evidence/1",
-  "generatedAt": "2026-12-27T04:01:06Z",
-  "generatedAtCommit": "3e3418d37df81c2e698beb08941a41be90226e78",
+  "generatedAt": "2026-12-27T05:35:38Z",
+  "generatedAtCommit": "1d29fc510d2b29ffa4e04f9c5e53712451caf91d",
   "specDigest": "ccbe3abfe99bfafb3a241f98e67549436b61c38be0da26f2e47b3c58f1d0c0ba",
   "configDigest": "ddee43f151ef5ba813fb798876561de67e94538752684e361446947158d40852",
   "contracts": {

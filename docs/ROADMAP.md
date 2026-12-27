@@ -42,7 +42,7 @@ Every row is verified locally or with fixtures only. None has live proof, indepe
 - Testnet: policy [deployment](../evidence/e01/testnet/deployment.md) and [upgrade rehearsal](../evidence/e01/testnet/upgrade-rehearsal.md); `sepolia-verify.sh` has prepare, broadcast and readback modes. One CCTP round trip in both directions with new contracts, by CLI ([record](../evidence/e01/testnet/cctp-live.md)).
 - Passkeys: [inventory only](engineering/passkey-inventory.md). No passkey or SEP-45 code exists.
 
-Since then CCTP has run through the API, indexer and web app, the manifest names the new contracts, and LayerZero and Axelar each completed one web transfer on testnet ([run](testing/web-verification.md#layerzero-and-axelar-in-the-web-app-2026-12-25-and-2026-12-26-utc)). Next: sign the current-deployment record and close the remaining audit findings.
+Since then CCTP has run through the API, indexer and web app, the manifest names the new contracts, and LayerZero and Axelar each completed one web transfer on testnet ([run](testing/web-verification.md#layerzero-and-axelar-in-the-web-app-2026-12-25-and-2026-12-26-utc)). The current-deployment record is signed. Next: close the remaining audit findings.
 
 ## Candidate next steps (hypotheses)
 

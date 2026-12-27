@@ -29,7 +29,7 @@ export interface AnimatedShaderHeroProps {
 
 const DEFAULT_VERDICTS: readonly ShaderHeroVerdict[] = [
   { label: "CCTP 27->0 / ReferenceDeposit", amount: "1.000000 USDC", verdict: "Fixture settled", state: "ok" },
-  { label: "OrbitraVault / 24h beneficiary escrow", amount: "1.990000 USDC", verdict: "Recoverable", state: "warn" },
+  { label: "Tallyrail vault / 24h beneficiary escrow", amount: "1.990000 USDC", verdict: "Recoverable", state: "warn" },
   { label: "Soroban cap check before signing", amount: "7th-digit dust", verdict: "Rejected", state: "no" },
 ];
 

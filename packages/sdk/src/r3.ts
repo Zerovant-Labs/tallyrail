@@ -1,5 +1,5 @@
-import type { components } from "@orbitra/generated-types";
-import { OrbitraError, OrbitraUnavailableError } from "./index.ts";
+import type { components } from "@tallyrail/generated-types";
+import { TallyrailError, TallyrailUnavailableError } from "./index.ts";
 
 export type R3Role = components["schemas"]["Role"];
 export type R3NetworkId = components["schemas"]["NetworkId"];
@@ -282,7 +282,7 @@ function isLoopback(hostname: string): boolean {
 function assertSafeUrl(rawBaseUrl: string, origin?: string): URL {
   const parsed = origin ? new URL(rawBaseUrl, origin) : new URL(rawBaseUrl);
   if (parsed.username || parsed.password || parsed.search || parsed.hash) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: "SDK baseUrl must be a clean origin or base path.",
       nextStep: "Remove credentials, query parameters, and fragments.",
@@ -292,7 +292,7 @@ function assertSafeUrl(rawBaseUrl: string, origin?: string): URL {
   }
   const safe = parsed.protocol === "https:" || (parsed.protocol === "http:" && isLoopback(parsed.hostname));
   if (!safe) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: "SDK baseUrl must use HTTPS except on loopback hosts.",
       nextStep: "Use https:// or loopback http://.",
@@ -303,7 +303,7 @@ function assertSafeUrl(rawBaseUrl: string, origin?: string): URL {
   if (origin) {
     const originUrl = new URL(origin);
     if (parsed.origin !== originUrl.origin) {
-      throw new OrbitraError(400, {
+      throw new TallyrailError(400, {
         code: "INVALID_REQUEST",
         message: "SDK baseUrl must match the active origin.",
         nextStep: "Use a same-origin baseUrl.",
@@ -324,7 +324,7 @@ function safeSegment(name: string, value: string): string {
     value.includes("#") ||
     value.includes("..")
   ) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: `Invalid path parameter: ${name}.`,
       nextStep: "Provide a canonical identifier.",
@@ -351,7 +351,7 @@ function makeUuid(): string {
   if (typeof globalThis.crypto?.randomUUID === "function") {
     return globalThis.crypto.randomUUID();
   }
-  throw new OrbitraError(400, {
+  throw new TallyrailError(400, {
     code: "INVALID_REQUEST",
     message: "Missing Idempotency-Key and crypto.randomUUID is unavailable.",
     nextStep: "Provide an explicit UUIDv4 idempotencyKey option.",
@@ -360,7 +360,7 @@ function makeUuid(): string {
   });
 }
 
-export class OrbitraR3Client {
+export class TallyrailR3Client {
   readonly #baseUrl: URL;
   readonly #fetchFn: typeof globalThis.fetch;
   readonly #timeoutMs: number;
@@ -370,7 +370,7 @@ export class OrbitraR3Client {
     this.#baseUrl = assertSafeUrl(config.baseUrl, config.origin);
     const fn = config.fetch ?? globalThis.fetch?.bind(globalThis);
     if (typeof fn !== "function") {
-      throw new OrbitraUnavailableError("No fetch implementation available.");
+      throw new TallyrailUnavailableError("No fetch implementation available.");
     }
     this.#fetchFn = fn;
     this.#csrf = config.csrf;
@@ -405,7 +405,7 @@ export class OrbitraR3Client {
     if (opts?.requiresCsrf) {
       const csrf = opts.mutation?.csrf ?? this.#csrf;
       if (!csrf) {
-        throw new OrbitraError(400, {
+        throw new TallyrailError(400, {
           code: "INVALID_REQUEST",
           message: "Missing X-Orbitra-CSRF token.",
           nextStep: "Authenticate and pass the rotated X-Orbitra-CSRF token.",
@@ -432,7 +432,7 @@ export class OrbitraR3Client {
       });
     } catch (err) {
       clearTimeout(timer);
-      throw new OrbitraUnavailableError(
+      throw new TallyrailUnavailableError(
         err instanceof Error ? err.message : "Tallyrail R3 request failed."
       );
     }
@@ -446,7 +446,7 @@ export class OrbitraR3Client {
     try {
       parsed = JSON.parse(raw);
     } catch {
-      throw new OrbitraError(response.status, {
+      throw new TallyrailError(response.status, {
         code: response.status === 503 ? "DEPENDENCY_UNAVAILABLE" : "INTERNAL",
         message: "Invalid JSON response from Tallyrail API.",
         nextStep: "Inspect /status before repeating.",
@@ -460,16 +460,16 @@ export class OrbitraR3Client {
     if (!accepted) {
       if (isErrorPayload(parsed)) {
         if (parsed.code === "DEPENDENCY_UNAVAILABLE" || response.status === 503) {
-          throw new OrbitraUnavailableError(
+          throw new TallyrailUnavailableError(
             parsed.message,
             parsed.nextStep,
             parsed.traceId,
             response.status
           );
         }
-        throw new OrbitraError(response.status, parsed);
+        throw new TallyrailError(response.status, parsed);
       }
-      throw new OrbitraError(response.status, {
+      throw new TallyrailError(response.status, {
         code: response.status === 503 ? "DEPENDENCY_UNAVAILABLE" : "INTERNAL",
         message: `HTTP ${response.status} from Tallyrail API.`,
         nextStep: "Inspect request state before retrying.",

@@ -1,4 +1,4 @@
-import type { components } from "@orbitra/generated-types";
+import type { components } from "@tallyrail/generated-types";
 
 type Incident = components["schemas"]["Incident"];
 

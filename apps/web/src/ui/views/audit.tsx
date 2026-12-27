@@ -83,7 +83,7 @@ export function AuditView() {
                 // Export only the events the filter shows for this treasury; the digest lets a reader detect later edits.
                 const snap = { asOf: state.lastObservedAt, stale, verifiedOffline: false, events: filtered };
                 const digest = await snapshotDigest(snap);
-                downloadJsonSnapshot("orbitra-audit-report.json", { ...snap, digest }, () => setToast(TOAST_COPY.downloaded));
+                downloadJsonSnapshot("tallyrail-audit-report.json", { ...snap, digest }, () => setToast(TOAST_COPY.downloaded));
               }}
             >
               <Icon name="download" size={15} /> Download audit

@@ -4,7 +4,7 @@ Written 2026-12-25. Public testnet; unaudited; test assets only. A draft for the
 
 ## Name
 
-The project was named Orbitra until 2026-12-26 and is now Tallyrail. Git history, deployed contracts, package and crate names, and signed records keep the old name.
+The project was named Orbitra until 2026-12-26 and is now Tallyrail. Git history, deployed contracts, server crate names and signed records keep the old name.
 
 ## Event facts
 

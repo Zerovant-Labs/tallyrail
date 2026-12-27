@@ -5,8 +5,8 @@
 
 use crate::json::{self, Value};
 use crate::{
-    validate_path_segment, Client, HttpMethod, HttpRequest, MutationHeaders, OrbitraError,
-    Response, Transport,
+    validate_path_segment, Client, HttpMethod, HttpRequest, MutationHeaders, Response,
+    TallyrailError, Transport,
 };
 
 impl<T: Transport> Client<T> {
@@ -17,7 +17,7 @@ impl<T: Transport> Client<T> {
         query: &[(&str, String)],
         headers: Option<&MutationHeaders>,
         body: Option<&str>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         if let Some(body) = body {
             json::parse(body)?;
         }
@@ -30,7 +30,7 @@ impl<T: Transport> Client<T> {
     }
 
     /// `GET /api/v1/treasuries/{treasuryId}/governance`. Observed contract governance. A fact that is not OBSERVED is UNKNOWN; lastObserved is not current.
-    pub fn get_governance(&self, treasury_id: &str) -> Result<Response<Value>, OrbitraError> {
+    pub fn get_governance(&self, treasury_id: &str) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -46,7 +46,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         before: Option<&str>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let query: Vec<_> = before
             .map(|v| ("before", v.to_owned()))
@@ -66,7 +66,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         proposal_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let proposal_id = validate_path_segment("proposalId", proposal_id)?;
         self.service(
@@ -84,7 +84,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -96,7 +96,7 @@ impl<T: Transport> Client<T> {
     }
 
     /// `GET /api/v1/treasuries/{treasuryId}/limits`
-    pub fn get_limits(&self, treasury_id: &str) -> Result<Response<Value>, OrbitraError> {
+    pub fn get_limits(&self, treasury_id: &str) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -112,7 +112,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         intent_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -129,7 +129,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -141,7 +141,7 @@ impl<T: Transport> Client<T> {
     }
 
     /// `GET /api/v1/treasuries/{treasuryId}/risk`
-    pub fn get_risk(&self, treasury_id: &str) -> Result<Response<Value>, OrbitraError> {
+    pub fn get_risk(&self, treasury_id: &str) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -158,7 +158,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -175,7 +175,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -192,7 +192,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -209,7 +209,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -226,7 +226,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -242,7 +242,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         cursor: Option<&str>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let query: Vec<_> = cursor
             .map(|v| ("cursor", v.to_owned()))
@@ -263,7 +263,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -281,7 +281,7 @@ impl<T: Transport> Client<T> {
         source_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let source_id = validate_path_segment("sourceId", source_id)?;
         self.service(
@@ -301,7 +301,7 @@ impl<T: Transport> Client<T> {
         key_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let source_id = validate_path_segment("sourceId", source_id)?;
         let key_id = validate_path_segment("keyId", key_id)?;
@@ -314,7 +314,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -330,7 +330,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         cursor: Option<&str>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let query: Vec<_> = cursor
             .map(|v| ("cursor", v.to_owned()))
@@ -351,7 +351,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -369,7 +369,7 @@ impl<T: Transport> Client<T> {
         evidence_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let evidence_id = validate_path_segment("evidenceId", evidence_id)?;
         self.service(
@@ -388,7 +388,7 @@ impl<T: Transport> Client<T> {
         evidence_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let evidence_id = validate_path_segment("evidenceId", evidence_id)?;
         self.service(
@@ -407,7 +407,7 @@ impl<T: Transport> Client<T> {
         evidence_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let evidence_id = validate_path_segment("evidenceId", evidence_id)?;
         self.service(
@@ -425,7 +425,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         evidence_id: &str,
         fields: Option<&str>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let evidence_id = validate_path_segment("evidenceId", evidence_id)?;
         let query: Vec<_> = fields
@@ -447,7 +447,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         evidence_id: &str,
-    ) -> Result<Vec<u8>, OrbitraError> {
+    ) -> Result<Vec<u8>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let evidence_id = validate_path_segment("evidenceId", evidence_id)?;
         let path = format!("/api/v1/treasuries/{treasury_id}/evidence/{evidence_id}/document");
@@ -462,7 +462,7 @@ impl<T: Transport> Client<T> {
         }
         let error = json::decode_error(&String::from_utf8_lossy(&bytes))
             .unwrap_or_else(|_| crate::fallback_error_for_status(status));
-        Err(OrbitraError::new(status, error))
+        Err(TallyrailError::new(status, error))
     }
 
     /// `POST /api/v1/treasuries/{treasuryId}/invoices/{invoiceId}/evidence-acceptance`
@@ -472,7 +472,7 @@ impl<T: Transport> Client<T> {
         invoice_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let invoice_id = validate_path_segment("invoiceId", invoice_id)?;
         self.service(
@@ -489,7 +489,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         cursor: Option<&str>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let query: Vec<_> = cursor
             .map(|v| ("cursor", v.to_owned()))
@@ -510,7 +510,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -528,7 +528,7 @@ impl<T: Transport> Client<T> {
         grant_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let grant_id = validate_path_segment("grantId", grant_id)?;
         self.service(
@@ -545,7 +545,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         cursor: Option<&str>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let query: Vec<_> = cursor
             .map(|v| ("cursor", v.to_owned()))
@@ -566,7 +566,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -582,7 +582,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         order_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let order_id = validate_path_segment("orderId", order_id)?;
         self.service(
@@ -601,7 +601,7 @@ impl<T: Transport> Client<T> {
         order_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let order_id = validate_path_segment("orderId", order_id)?;
         self.service(
@@ -620,7 +620,7 @@ impl<T: Transport> Client<T> {
         order_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let order_id = validate_path_segment("orderId", order_id)?;
         self.service(
@@ -639,7 +639,7 @@ impl<T: Transport> Client<T> {
         order_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let order_id = validate_path_segment("orderId", order_id)?;
         self.service(
@@ -658,7 +658,7 @@ impl<T: Transport> Client<T> {
         order_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let order_id = validate_path_segment("orderId", order_id)?;
         self.service(
@@ -677,7 +677,7 @@ impl<T: Transport> Client<T> {
         invoice_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let invoice_id = validate_path_segment("invoiceId", invoice_id)?;
         self.service(
@@ -694,7 +694,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         invoice_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let invoice_id = validate_path_segment("invoiceId", invoice_id)?;
         self.service(
@@ -714,7 +714,7 @@ impl<T: Transport> Client<T> {
         milestone_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let invoice_id = validate_path_segment("invoiceId", invoice_id)?;
         let milestone_id = validate_path_segment("milestoneId", milestone_id)?;
@@ -727,7 +727,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -744,7 +744,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         source_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let source_id = validate_path_segment("sourceId", source_id)?;
         self.service(
@@ -762,7 +762,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -779,7 +779,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -795,7 +795,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         allocation_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let allocation_id = validate_path_segment("allocationId", allocation_id)?;
         self.service(
@@ -813,7 +813,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         allocation_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let allocation_id = validate_path_segment("allocationId", allocation_id)?;
         self.service(
@@ -832,7 +832,7 @@ impl<T: Transport> Client<T> {
         allocation_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let allocation_id = validate_path_segment("allocationId", allocation_id)?;
         self.service(
@@ -851,7 +851,7 @@ impl<T: Transport> Client<T> {
         dispute_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let dispute_id = validate_path_segment("disputeId", dispute_id)?;
         self.service(
@@ -869,7 +869,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -885,7 +885,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         schedule_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let schedule_id = validate_path_segment("scheduleId", schedule_id)?;
         self.service(
@@ -903,7 +903,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         schedule_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let schedule_id = validate_path_segment("scheduleId", schedule_id)?;
         self.service(
@@ -921,7 +921,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         schedule_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let schedule_id = validate_path_segment("scheduleId", schedule_id)?;
         self.service(
@@ -939,7 +939,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         schedule_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let schedule_id = validate_path_segment("scheduleId", schedule_id)?;
         self.service(
@@ -957,7 +957,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -973,7 +973,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         run_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let run_id = validate_path_segment("runId", run_id)?;
         self.service(
@@ -990,7 +990,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         run_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let run_id = validate_path_segment("runId", run_id)?;
         self.service(
@@ -1008,7 +1008,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         run_id: &str,
         employee_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let run_id = validate_path_segment("runId", run_id)?;
         let employee_id = validate_path_segment("employeeId", employee_id)?;
@@ -1029,7 +1029,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         user_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let user_id = validate_path_segment("userId", user_id)?;
         self.service(
@@ -1047,7 +1047,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         user_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let user_id = validate_path_segment("userId", user_id)?;
         self.service(
@@ -1065,7 +1065,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1083,7 +1083,7 @@ impl<T: Transport> Client<T> {
         connection_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let connection_id = validate_path_segment("connectionId", connection_id)?;
         self.service(
@@ -1102,7 +1102,7 @@ impl<T: Transport> Client<T> {
         connection_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let connection_id = validate_path_segment("connectionId", connection_id)?;
         self.service(
@@ -1120,7 +1120,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         connection_id: &str,
         external_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let connection_id = validate_path_segment("connectionId", connection_id)?;
         let external_id = validate_path_segment("externalId", external_id)?;
@@ -1133,7 +1133,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1151,7 +1151,7 @@ impl<T: Transport> Client<T> {
         webhook_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let webhook_id = validate_path_segment("webhookId", webhook_id)?;
         self.service(
@@ -1169,7 +1169,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         webhook_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let webhook_id = validate_path_segment("webhookId", webhook_id)?;
         self.service(
@@ -1186,7 +1186,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         webhook_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let webhook_id = validate_path_segment("webhookId", webhook_id)?;
         self.service(
@@ -1204,7 +1204,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1220,7 +1220,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         department_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let department_id = validate_path_segment("departmentId", department_id)?;
         self.service(
@@ -1239,7 +1239,7 @@ impl<T: Transport> Client<T> {
         department_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let department_id = validate_path_segment("departmentId", department_id)?;
         self.service(
@@ -1257,7 +1257,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1274,7 +1274,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         mandate_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let mandate_id = validate_path_segment("mandateId", mandate_id)?;
         self.service(
@@ -1291,7 +1291,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         mandate_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let mandate_id = validate_path_segment("mandateId", mandate_id)?;
         self.service(
@@ -1310,7 +1310,7 @@ impl<T: Transport> Client<T> {
         mandate_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let mandate_id = validate_path_segment("mandateId", mandate_id)?;
         self.service(
@@ -1329,7 +1329,7 @@ impl<T: Transport> Client<T> {
         mandate_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let mandate_id = validate_path_segment("mandateId", mandate_id)?;
         self.service(
@@ -1348,7 +1348,7 @@ impl<T: Transport> Client<T> {
         mandate_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let mandate_id = validate_path_segment("mandateId", mandate_id)?;
         self.service(
@@ -1367,7 +1367,7 @@ impl<T: Transport> Client<T> {
         order_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let order_id = validate_path_segment("orderId", order_id)?;
         self.service(
@@ -1385,7 +1385,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         order_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let order_id = validate_path_segment("orderId", order_id)?;
         self.service(
@@ -1401,7 +1401,7 @@ impl<T: Transport> Client<T> {
     pub fn list_inbound_receivers(
         &self,
         treasury_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1418,7 +1418,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1433,7 +1433,7 @@ impl<T: Transport> Client<T> {
     pub fn list_inbound_observations(
         &self,
         treasury_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1450,7 +1450,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1466,7 +1466,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         plan_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let plan_id = validate_path_segment("planId", plan_id)?;
         self.service(
@@ -1485,7 +1485,7 @@ impl<T: Transport> Client<T> {
         plan_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let plan_id = validate_path_segment("planId", plan_id)?;
         self.service(
@@ -1504,7 +1504,7 @@ impl<T: Transport> Client<T> {
         plan_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let plan_id = validate_path_segment("planId", plan_id)?;
         self.service(
@@ -1523,7 +1523,7 @@ impl<T: Transport> Client<T> {
         plan_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let plan_id = validate_path_segment("planId", plan_id)?;
         self.service(
@@ -1542,7 +1542,7 @@ impl<T: Transport> Client<T> {
         plan_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let plan_id = validate_path_segment("planId", plan_id)?;
         self.service(
@@ -1562,7 +1562,7 @@ impl<T: Transport> Client<T> {
         position: u32,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let plan_id = validate_path_segment("planId", plan_id)?;
         self.service(
@@ -1580,7 +1580,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Put,
@@ -1597,7 +1597,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Put,
@@ -1609,7 +1609,7 @@ impl<T: Transport> Client<T> {
     }
 
     /// `GET /api/v1/treasuries/{treasuryId}/routing/comparisons`. Unexpired quotes only. Delivery time is not measured (timeSecs is null). Informational.
-    pub fn compare_routes(&self, treasury_id: &str) -> Result<Response<Value>, OrbitraError> {
+    pub fn compare_routes(&self, treasury_id: &str) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1621,7 +1621,7 @@ impl<T: Transport> Client<T> {
     }
 
     /// `GET /api/v1/treasuries/{treasuryId}/routing/provider-stats`. Counts from the treasury's own intents. Informational.
-    pub fn get_provider_stats(&self, treasury_id: &str) -> Result<Response<Value>, OrbitraError> {
+    pub fn get_provider_stats(&self, treasury_id: &str) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1633,7 +1633,7 @@ impl<T: Transport> Client<T> {
     }
 
     /// `GET /api/v1/treasuries/{treasuryId}/qualifications`. Both gates fail closed today.
-    pub fn get_qualifications(&self, treasury_id: &str) -> Result<Response<Value>, OrbitraError> {
+    pub fn get_qualifications(&self, treasury_id: &str) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1650,7 +1650,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1662,7 +1662,7 @@ impl<T: Transport> Client<T> {
     }
 
     /// `GET /api/v1/treasuries/{treasuryId}/exposure`. Report only. 409 when a balance observation is stale.
-    pub fn get_exposure(&self, treasury_id: &str) -> Result<Response<Value>, OrbitraError> {
+    pub fn get_exposure(&self, treasury_id: &str) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1678,7 +1678,7 @@ impl<T: Transport> Client<T> {
         &self,
         treasury_id: &str,
         gas: Option<(&str, &str)>,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let query: Vec<_> = gas
             .into_iter()
@@ -1700,7 +1700,7 @@ impl<T: Transport> Client<T> {
         tool: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let tool = validate_path_segment("tool", tool)?;
         self.service(
@@ -1716,7 +1716,7 @@ impl<T: Transport> Client<T> {
     pub fn list_agent_tool_proposals(
         &self,
         treasury_id: &str,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1733,7 +1733,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1750,7 +1750,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let id = validate_path_segment("id", id)?;
         self.service(
@@ -1768,7 +1768,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1785,7 +1785,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         let id = validate_path_segment("id", id)?;
         self.service(
@@ -1803,7 +1803,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1820,7 +1820,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         body: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Post,
@@ -1837,7 +1837,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         asset: &str,
         horizon_days: u32,
-    ) -> Result<Response<Value>, OrbitraError> {
+    ) -> Result<Response<Value>, TallyrailError> {
         let treasury_id = validate_path_segment("treasuryId", treasury_id)?;
         self.service(
             HttpMethod::Get,
@@ -1860,8 +1860,8 @@ mod tests {
     use std::collections::BTreeMap;
 
     struct FnTransport<F>(F);
-    impl<F: Fn(HttpRequest) -> Result<HttpResponse, OrbitraError>> Transport for FnTransport<F> {
-        fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    impl<F: Fn(HttpRequest) -> Result<HttpResponse, TallyrailError>> Transport for FnTransport<F> {
+        fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
             (self.0)(request)
         }
     }
@@ -1938,10 +1938,10 @@ mod tests {
 
     struct Bytes(u16);
     impl Transport for Bytes {
-        fn send(&self, _: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+        fn send(&self, _: HttpRequest) -> Result<HttpResponse, TallyrailError> {
             unreachable!("binary download must not use the text path")
         }
-        fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, OrbitraError> {
+        fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, TallyrailError> {
             assert!(request.url.ends_with("/treasuries/t1/evidence/e1/document"));
             Ok((self.0, vec![0x25, 0x50, 0xff]))
         }

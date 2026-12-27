@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { Orbitra, receiptLegsComplete, type Leg, type Receipt, type ReceiptLeg } from "../src/index.ts";
+import { Tallyrail, receiptLegsComplete, type Leg, type Receipt, type ReceiptLeg } from "../src/index.ts";
 
 const spec = readFileSync(new URL("../../../spec/openapi.yaml", import.meta.url), "utf8");
 const fixtures = JSON.parse(readFileSync(new URL("../../../spec/fixtures/http.json", import.meta.url), "utf8")) as Record<
@@ -16,7 +16,7 @@ test("fixture keys equal spec operationIds (no hard-coded count)", () => {
 
 test("plan/allocation methods match spec fixtures", async () => {
   let current = "";
-  const client = new Orbitra({
+  const client = new Tallyrail({
     baseUrl: "http://127.0.0.1:18087",
     fetch: async (input, init) => {
       const fx = fixtures[current]!;

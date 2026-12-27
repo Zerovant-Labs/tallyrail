@@ -1,5 +1,5 @@
-//! `orbitra-verify offline <bundle.json> --now <RFC3339Z>` checks bundle integrity only.
-//! `orbitra-verify recheck <bundle.json> <https://endpoint>...` asks endpoints fresh.
+//! `tallyrail-verify offline <bundle.json> --now <RFC3339Z>` checks bundle integrity only.
+//! `tallyrail-verify recheck <bundle.json> <https://endpoint>...` asks endpoints fresh.
 //! Plain http is accepted for loopback hosts only.
 //! Authenticate with `ORBITRA_SESSION` (the `__Host-orbitra` cookie value) and
 //! `ORBITRA_SESSION_ORIGIN`; the session is sent to that origin only.
@@ -7,9 +7,9 @@
 use std::process::ExitCode;
 use std::time::Duration;
 
-use orbitra_sdk::verify::{parse_bundle, recheck_receipt, verify_receipt, RecheckOutcome};
-use orbitra_sdk::{HttpMethod, HttpRequest, HttpResponse, OrbitraError, Transport};
 use reqwest::header::{HeaderValue, COOKIE};
+use tallyrail_sdk::verify::{parse_bundle, recheck_receipt, verify_receipt, RecheckOutcome};
+use tallyrail_sdk::{HttpMethod, HttpRequest, HttpResponse, TallyrailError, Transport};
 
 /// GET only. The SDK client has already refused non-loopback http.
 struct Http {
@@ -31,8 +31,8 @@ impl Http {
 }
 
 impl Transport for Http {
-    fn send(&self, req: HttpRequest) -> Result<HttpResponse, OrbitraError> {
-        let down = |m: &str| OrbitraError::unavailable(m.to_owned());
+    fn send(&self, req: HttpRequest) -> Result<HttpResponse, TallyrailError> {
+        let down = |m: &str| TallyrailError::unavailable(m.to_owned());
         if req.method != HttpMethod::Get {
             return Err(down("only GET is supported"));
         }
@@ -63,7 +63,7 @@ impl Transport for Http {
 fn main() -> ExitCode {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let usage = || {
-        eprintln!("usage: orbitra-verify offline <bundle.json> --now <ts> | recheck <bundle.json> <https://endpoint>...");
+        eprintln!("usage: tallyrail-verify offline <bundle.json> --now <ts> | recheck <bundle.json> <https://endpoint>...");
         ExitCode::from(2)
     };
     let (Some(cmd), Some(file)) = (a.first(), a.get(1)) else {
@@ -153,9 +153,10 @@ mod tests {
         let seen = server.join().expect("server");
         assert!(seen[0].contains("cookie: __host-orbitra=s3cret"));
         assert!(!seen[1].contains("s3cret"));
-        assert!(
-            orbitra_sdk::Client::new("http://other.example", Http::new(None).expect("client"))
-                .is_err()
-        );
+        assert!(tallyrail_sdk::Client::new(
+            "http://other.example",
+            Http::new(None).expect("client")
+        )
+        .is_err());
     }
 }

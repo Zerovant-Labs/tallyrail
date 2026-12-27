@@ -17,7 +17,7 @@ Tallyrail is an **testnet release that is not audited** on Stellar Testnet and E
 On-chain and authoritative:
 
 - Policy versions and policy hash, grants and revocations, approvals, reservations, dispatch outcome, pause flag, daily/held/lifetime counters (`TreasuryPolicy`).
-- Source execution (rail contracts) and destination receipt, claim state, reclaim (`OrbitraVault`, `ReferenceDeposit`, token contracts).
+- Source execution (rail contracts) and destination receipt, claim state, reclaim (Tallyrail vault, `ReferenceDeposit`, token contracts).
 
 Off-chain and derived:
 
@@ -32,12 +32,12 @@ A projection can be wrong or stale; it can never create spend permission or fabr
 - Each intent has a unique nonce. A used nonce or a digest with an existing outcome returns `Replay`.
 - Approvals expire at the intent deadline. A reservation must be dispatched before its deadline, and the deadline cannot pass the next UTC midnight; `expire` releases stale holds.
 - Inbound funding approvals (`approve_funding`) are single use per digest.
-- Destination: `OrbitraVault` tracks `usedNonce` and `usedDigest`, validates the 92-byte `ORB1` hook, and checks the actual token balance delta equals the expected net. A duplicate `receiveCctp` reverted on Sepolia (see the adversarial L1 evidence in the root [README](../README.md)).
+- Destination: Tallyrail vault tracks `usedNonce` and `usedDigest`, validates the 92-byte `ORB1` hook, and checks the actual token balance delta equals the expected net. A duplicate `receiveCctp` reverted on Sepolia (see the adversarial L1 evidence in the root [README](../README.md)).
 - API: mutating calls need a session, a matching `X-Orbitra-CSRF` header and a UUID v4 `Idempotency-Key`. Organization-scoped row level security is enforced in PostgreSQL.
 
 ## Pause, revoke and expiry
 
-- `set_pause` blocks `approve`, `approve_funding`, `reserve`, `dispatch` and `delegate`. It does not block `void` or `expire`, and it never touches destination claims in `OrbitraVault`.
+- `set_pause` blocks `approve`, `approve_funding`, `reserve`, `dispatch` and `delegate`. It does not block `void` or `expire`, and it never touches destination claims in Tallyrail vault.
 - `revoke` marks a policy version revoked. Approvals and reservations against it are rejected. Funds already dispatched are not recalled.
 - Grants can be removed by an admin. A removed or expired grant fails validation.
 

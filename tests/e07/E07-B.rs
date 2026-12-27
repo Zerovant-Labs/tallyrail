@@ -12,14 +12,14 @@ use orbitra_rail_common::{
     ErrorCode, EvidenceLevel, NetworkId, NewIntent, Phase, PlanRequest, PolicyState, PolicyVersion,
     Prepare, Quote, Role, RouteCapability, RouteId, Rules, Status, Submit, Treasury, User,
 };
-use orbitra_sdk::poll::{
+use tallyrail_sdk::poll::{
     derive_idempotency_key, poll_intent, poll_intent_default, IdempotencyGuard, IntentPoller,
     PollOptions, PollRuntime, PollStopReason, SystemPollRuntime, POLL_BACKOFF_AFTER_MS,
     POLL_FAST_INTERVAL_MS, POLL_MAX_DURATION_MS, POLL_SLOW_INTERVAL_MS,
 };
-use orbitra_sdk::{
+use tallyrail_sdk::{
     ApproveRequest, Client, CreateIntentRequest, HttpRequest, HttpResponse, IntentConfirmRequest,
-    MutationHeaders, OrbitraError, PrepareRequest, ReceiptOutcome, SubmitRequest, Transport,
+    MutationHeaders, PrepareRequest, ReceiptOutcome, SubmitRequest, TallyrailError, Transport,
 };
 
 const ORG_ID: &str = "00000000-0000-4000-8000-000000000001";
@@ -444,11 +444,11 @@ impl PollRuntime for &FakePollRuntime {
 }
 
 struct MockTransport<'a> {
-    handler: Box<dyn Fn(HttpRequest) -> Result<HttpResponse, OrbitraError> + 'a>,
+    handler: Box<dyn Fn(HttpRequest) -> Result<HttpResponse, TallyrailError> + 'a>,
 }
 
 impl<'a> Transport for MockTransport<'a> {
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         (self.handler)(request)
     }
 }
@@ -693,12 +693,12 @@ fn t_027_api_integration_planner_grant_create_intent_and_poll_receipt() {
     )
     .expect("human operator submit authorized");
 
-    // Step 4: Execute API sequence via orbitra_sdk::Client and poll_intent to COMPLETED
+    // Step 4: Execute API sequence via tallyrail_sdk::Client and poll_intent to COMPLETED
     let stage = Cell::new(0u32);
     let transport = MockTransport {
         handler: Box::new(|req| {
             let path = req.url.strip_prefix("https://orbitra.example").unwrap();
-            if path.ends_with("/intents") && req.method == orbitra_sdk::HttpMethod::Post {
+            if path.ends_with("/intents") && req.method == tallyrail_sdk::HttpMethod::Post {
                 return Ok(HttpResponse {
                     status: 201,
                     headers: BTreeMap::new(),
@@ -1136,7 +1136,7 @@ fn risk_12_sdk_decodes_the_exact_agent_wire_verdict() {
     quote.gross = "25001".to_owned();
     quote.fee_cap = "bad".to_owned();
     let v = evaluate_verdict(&req, &snap, &quote);
-    let d = orbitra_sdk::json::decode_verdict(&v.to_json()).expect("decode");
+    let d = tallyrail_sdk::json::decode_verdict(&v.to_json()).expect("decode");
     assert!(!d.allowed);
     assert_eq!(d.config_digest, v.config_digest);
     assert_eq!(d.holds.len(), v.holds.len());
@@ -1149,9 +1149,9 @@ fn risk_12_sdk_decodes_the_exact_agent_wire_verdict() {
     }
     // contradictory outcome and unknown schema are rejected
     let tampered = v.to_json().replace("\"HOLD\"", "\"ALLOW\"");
-    assert!(orbitra_sdk::json::decode_verdict(&tampered).is_err());
+    assert!(tallyrail_sdk::json::decode_verdict(&tampered).is_err());
     let future = v.to_json().replacen("\"schema\":1", "\"schema\":2", 1);
-    assert!(orbitra_sdk::json::decode_verdict(&future).is_err());
+    assert!(tallyrail_sdk::json::decode_verdict(&future).is_err());
 }
 
 #[test]

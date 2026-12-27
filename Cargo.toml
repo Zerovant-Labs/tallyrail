@@ -31,7 +31,7 @@ orbitra-rail-axelar = { path = "crates/rail-axelar" }
 orbitra-rail-cctp = { path = "crates/rail-cctp" }
 orbitra-rail-common = { path = "crates/rail-common" }
 orbitra-rail-layerzero = { path = "crates/rail-layerzero" }
-orbitra-sdk = { path = "crates/sdk" }
+tallyrail-sdk = { path = "crates/sdk" }
 
 [profile.release]
 opt-level = "s"

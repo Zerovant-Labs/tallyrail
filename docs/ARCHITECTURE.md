@@ -10,15 +10,15 @@ Tallyrail is a testnet release, not audited, on Stellar Testnet and Ethereum Sep
 |---|---|---|
 | `TreasuryPolicy` (Soroban) | `contracts/stellar/treasury-policy/` | On-chain authority: policy versions, grants, approvals, reservations, dispatch, pause, revoke |
 | `RailCctp`, `RailLayerzero`, `RailAxelar` (Soroban) | `contracts/stellar/rail-*/` | Provider-specific source execution. Called by the policy contract on dispatch |
-| `OrbitraVault`, `ReferenceDeposit` (EVM) | `contracts/external/settlement/` | Destination CCTP receiver, segregated claim, reference action, reclaim |
-| `OrbitraTestOFT` (EVM) | `contracts/external/rail-layerzero/` | Destination OFT token for the LayerZero route |
+| Tallyrail vault, `ReferenceDeposit` (EVM) | `contracts/external/settlement/` | Destination CCTP receiver, segregated claim, reference action, reclaim |
+| Tallyrail test OFT (EVM) | `contracts/external/rail-layerzero/` | Destination OFT token for the LayerZero route |
 | `orbitra-domain` | `crates/domain/` | Money types, checked arithmetic, canonical encodings |
 | `orbitra-settlement` | `crates/settlement/` | Deterministic settlement reducer |
 | `orbitra-rail-common` and rail crates | `crates/rail-*/` | Wire DTOs and provider clients (CCTP, LayerZero, Axelar) |
 | `orbitra-api` | `crates/api/` | Axum HTTP API: sessions, policy evaluation, intent preparation, receipts, recovery views |
 | `orbitra-indexer` | `crates/indexer/` | Observes chains, ingests evidence, writes projections, outbox and audit events |
 | `orbitra-agent` | `crates/agent/` | Deterministic bounded planner; produces proposals only |
-| `@orbitra/sdk`, `orbitra-sdk` | `packages/sdk/`, `crates/sdk/` | Typed clients for the API |
+| `@tallyrail/sdk`, `tallyrail-sdk` | `packages/sdk/`, `crates/sdk/` | Typed clients for the API |
 | Web app and docs portal | `apps/web/` | Next.js console and public site, proxies `/api/v1` |
 | PostgreSQL 17 | `migrations/` | Tenant-scoped projections and records (non-authoritative) |
 | Caddy, Dockerfiles | `infra/release/`, `compose.yaml` | Release topology |
@@ -53,9 +53,9 @@ flowchart LR
     AX[Axelar ITS + hub]
   end
   subgraph Sepolia["Ethereum Sepolia (authoritative)"]
-    V[OrbitraVault]
+    V[Tallyrail vault]
     RD[ReferenceDeposit]
-    OFT[OrbitraTestOFT]
+    OFT[Tallyrail test OFT]
     ITS[ORBAX InterchainToken]
   end
   A --> W
@@ -83,7 +83,7 @@ Boundaries that matter:
 
 - Spend authority exists only in `TreasuryPolicy` and in wallets that sign for it. The API, indexer, database and agent cannot move funds.
 - The database is a projection and record store. It never authorizes token movement.
-- Providers are trusted for message delivery and attestation. Tallyrail verifies amounts and digests on the destination (`OrbitraVault` checks the CCTP message, hook and balance delta).
+- Providers are trusted for message delivery and attestation. Tallyrail verifies amounts and digests on the destination (Tallyrail vault checks the CCTP message, hook and balance delta).
 
 ## 2. Treasury creation and policy activation
 
@@ -189,7 +189,7 @@ flowchart TB
   C4 --> C5[claim FUNDED]
   R -- 3 OFT_OUT --> L1[RailLayerzero.send_oft]
   L1 --> L2[lock ORBLZ, LayerZero V2 packet]
-  L2 --> L3[Executor lzReceive on OrbitraTestOFT]
+  L2 --> L3[Executor lzReceive on Tallyrail test OFT]
   L3 --> L4[mint on Sepolia]
   R -- 4 ITS_OUT --> A1[RailAxelar.send_its]
   A1 --> A2[burn ORBAX, SendToHub via Axelar hub]

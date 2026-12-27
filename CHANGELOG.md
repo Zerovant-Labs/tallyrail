@@ -19,10 +19,10 @@
 - Added Soroban RPC `simulateTransaction` XDR builders for `CreateContractV2` isolated treasury deploy, `approve_funding`, `set_pause`, `revoke`, and `remove`, failing closed with `503` whenever RPC/contract/simulation is unavailable.
 - Moved wallet connection into the top-left workspace trigger inside `/app` using `@creit.tech/stellar-wallets-kit@2.8.0` (Varial, formerly Freighter; xBull, Hana, Albedo, LOBSTR, and lazy-loaded Stellar WalletConnect QR when `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` is set) and desktop EIP-6963 EVM wallets (MetaMask, Rabby, Coinbase Wallet under narrowed `SE-R3-01`).
 - Added R3 organization registration, invite acceptance, org switching, member directory, and invite management UI panels in `/app/onboarding` and `/app/settings`, honest indexer finality/gap telemetry + auto-discovery, and secret-redacted `orb_dead_letter` logging.
-- Added `docs/developers/openapi-r3.yaml`, `@orbitra/sdk/r3`, `orbitra_sdk::r3`, `scripts/verify-evidence-r3.mjs`, `scripts/testnet/deploy-r3-treasury.sh`, product documentation/diagrams (`docs/README.md`, `docs/assets/`), and mounted all `44` disk-backed `/docs` routes (including `docs/architecture/` and `docs/demo/`).
+- Added `docs/developers/openapi-r3.yaml`, `@tallyrail/sdk/r3`, `tallyrail_sdk::r3`, `scripts/verify-evidence-r3.mjs`, `scripts/testnet/deploy-r3-treasury.sh`, product documentation/diagrams (`docs/README.md`, `docs/assets/`), and mounted all `44` disk-backed `/docs` routes (including `docs/architecture/` and `docs/demo/`).
 - Finalized web UI: uniform unscrolled/scrolled navbar background, top `.sitebanner` notice strip above hero, smoothed charcoal dark mode (`ember`) backdrop alongside warm cream `light` theme, zero `/app` component loading animations, preloader, and self-hosted fonts under SIL OFL 1.1 (`apps/web/public/fonts/NOTICE.txt`).
 
 ## R2.1 (`9dd6083`)
 
-- Deployed and verified Soroban contracts (`TreasuryPolicy`, `RailCctp`, `RailLayerzero`, `RailAxelar`, `ORBLZ`, `ORBAX`) and Sepolia contracts (`OrbitraVault`, `ReferenceDeposit`, `OrbitraTestOFT`, `ORBAX`) with historical receipts `L01-L08` under `evidence/lead/`.
+- Deployed and verified Soroban contracts (`TreasuryPolicy`, `RailCctp`, `RailLayerzero`, `RailAxelar`, `ORBLZ`, `ORBAX`) and Sepolia contracts (Tallyrail vault, `ReferenceDeposit`, Tallyrail test OFT, `ORBAX`) with historical receipts `L01-L08` under `evidence/lead/`.
 - Added risk-based CI classification (`C0`, `C1`, `C2`), frozen OpenAPI/DTO parity checks, and PostgreSQL 17 forced-RLS verification.

@@ -90,12 +90,12 @@ export default function DemoPage() {
           <h2 id="demo-env-h">Environment</h2>
           {isTestnet ? (
             <AlertBox title="Testnet mode" tone="success">
-              Tallyrail is running with ORBITRA_MODE={mode} against Stellar Testnet (stellar:testnet) and Ethereum Sepolia
+              Tallyrail is running in {mode} mode against Stellar Testnet (stellar:testnet) and Ethereum Sepolia
               (eip155:11155111). Historical testnet proof L01-L08 covers CCTP V2, OFT V2 and Axelar ITS. See Service status for current health.
             </AlertBox>
           ) : (
             <AlertBox title="Sample data preview" tone="warn">
-              Tallyrail is running with ORBITRA_MODE={mode}, so the replay below is a deterministic local fixture.{" "}
+              Tallyrail is running in {mode} mode, so the replay below is a deterministic local fixture.{" "}
               {CCTP_VERIFIED_NOTE} Those transactions are listed below.
             </AlertBox>
           )}
@@ -232,7 +232,7 @@ export default function DemoPage() {
               <p>Reproduce local fixture verification from a clean checkout using the verified worker script and fixture suite.</p>
               <DocsCodePanel
                 language="bash"
-                code={"bash scripts/verify-worker.sh E08\npnpm --filter @orbitra/web build"}
+                code={"bash scripts/verify-worker.sh E08\npnpm --filter @tallyrail/web build"}
               />
             </>
           )}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Orbitra, OrbitraUnavailableError } from "@orbitra/sdk";
+import { Tallyrail, TallyrailUnavailableError } from "@tallyrail/sdk";
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import type { CanonicalRouteEntry, DocSearchResult, Mode } from "../docs";
 

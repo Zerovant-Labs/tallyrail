@@ -2,6 +2,8 @@
 
 Upstream provider addresses are pinned from official registries, and Tallyrail treasury, rail, token, and vault deployments are live on Stellar Testnet and Ethereum Sepolia.
 
+The vault and test token keep their original contract names on chain and in block explorers: `OrbitraVault` and `OrbitraTestOFT`.
+
 ## Current manifest (2026-12-24)
 
 [`config/testnet.manifest.json`](../../config/testnet.manifest.json) now names the set that the web app used for CCTP on 2026-12-23 and 2026-12-24. Its spec digest is `ccbe3abfe99b...`. Its `revision` field still reads `R2.1`; the label does not identify the deployment. The older list below is the dated R2.1 set in [`config/testnet.r2.1.manifest.json`](../../config/testnet.r2.1.manifest.json).
@@ -10,7 +12,7 @@ Upstream provider addresses are pinned from official registries, and Tallyrail t
 |---|---|
 | `TreasuryPolicy` | [`CAK6JCTVEZZBEZTURGTC5UCTUUCXWRL456MUB7P3RWP4C5PCCAW6F2CT`](https://stellar.expert/explorer/testnet/contract/CAK6JCTVEZZBEZTURGTC5UCTUUCXWRL456MUB7P3RWP4C5PCCAW6F2CT) |
 | `RailCctp` | [`CBXZQJMBIZ5XTGURQMESQWF3GAU6J6AB4ESGMVWE45JK4CAEEXDLMYAS`](https://stellar.expert/explorer/testnet/contract/CBXZQJMBIZ5XTGURQMESQWF3GAU6J6AB4ESGMVWE45JK4CAEEXDLMYAS) |
-| `OrbitraVault` | [`0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe`](https://sepolia.etherscan.io/address/0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe) |
+| Tallyrail vault | [`0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe`](https://sepolia.etherscan.io/address/0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe) |
 | `ReferenceDeposit` | [`0xA15a818c7DB36609D94090B682654e8878F786F5`](https://sepolia.etherscan.io/address/0xA15a818c7DB36609D94090B682654e8878F786F5) |
 
 The manifest, `compose.yaml` and the web app name this CCTP set. `CAK6...` is a CCTP treasury only. LayerZero and Axelar each use their own treasury, listed below.
@@ -24,7 +26,7 @@ Both treasuries were created through the web app's create flow on a local instan
 | `TreasuryPolicy` (LayerZero) | [`CBZO4NGZJA5UCWCT54KL5MFQLGJR5PMGH3CVJA3UFOWBUG3OAV2MC7EB`](https://stellar.expert/explorer/testnet/contract/CBZO4NGZJA5UCWCT54KL5MFQLGJR5PMGH3CVJA3UFOWBUG3OAV2MC7EB) |
 | `RailLayerzero` | [`CAOU3L5KR4BTPABLNMVFGTH74XUTC6LCYXILITFIE3WPW5KBZ2PETA2K`](https://stellar.expert/explorer/testnet/contract/CAOU3L5KR4BTPABLNMVFGTH74XUTC6LCYXILITFIE3WPW5KBZ2PETA2K) |
 | `ORBLZ` SAC | [`CBVS44AT2ZSSGX473ZEHP3SOFU6DC7ISWRNP2J7MT3MRY5ZJ7XZXY5KO`](https://stellar.expert/explorer/testnet/contract/CBVS44AT2ZSSGX473ZEHP3SOFU6DC7ISWRNP2J7MT3MRY5ZJ7XZXY5KO) |
-| `OrbitraTestOFT` | [`0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350`](https://sepolia.etherscan.io/address/0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350) |
+| Tallyrail test OFT | [`0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350`](https://sepolia.etherscan.io/address/0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350) |
 | `TreasuryPolicy` (Axelar) | [`CBSPLLAOLEY2AEYMXYXT7NGZD5GE35HKCG6K5HAQ4QLSKFIZ3UQLE45E`](https://stellar.expert/explorer/testnet/contract/CBSPLLAOLEY2AEYMXYXT7NGZD5GE35HKCG6K5HAQ4QLSKFIZ3UQLE45E) |
 | `RailAxelar` | [`CCFOTSI62SW5PJ47GFWJKV76BEMU766UYTATOFLO2OR4WMLQNEFQG5OX`](https://stellar.expert/explorer/testnet/contract/CCFOTSI62SW5PJ47GFWJKV76BEMU766UYTATOFLO2OR4WMLQNEFQG5OX) |
 | `ORBAX` ITS (`tokenId` `0xf402a7d9efd6a58ba94c43ea40f898d77258071870f27f59b73d59f2c6a927e4`) | [`CCQNIZ7CJRSAJV4TC6YTFS3HPUPJI2N6RGLDGA46S22FRDWAQI457OJQ`](https://stellar.expert/explorer/testnet/contract/CCQNIZ7CJRSAJV4TC6YTFS3HPUPJI2N6RGLDGA46S22FRDWAQI457OJQ) |
@@ -49,7 +51,7 @@ A separate treasury that only sends over LayerZero.
 | `TreasuryPolicy` | [`CBUJO53ERDZSNGUIDA6NZ3TCGSEUNE6GMZBKLR3E25HG2DKWVX7MSYCC`](https://stellar.expert/explorer/testnet/contract/CBUJO53ERDZSNGUIDA6NZ3TCGSEUNE6GMZBKLR3E25HG2DKWVX7MSYCC) |
 | `RailLayerzero` | [`CC5KYOMARTCLMO3D52LRDZNXOCXGNU6YAMSVSNNO2QOVCDGXBXWLVZDD`](https://stellar.expert/explorer/testnet/contract/CC5KYOMARTCLMO3D52LRDZNXOCXGNU6YAMSVSNNO2QOVCDGXBXWLVZDD) |
 | `ORBLZ` SAC (issuer `GBW7UPV5BPIAQNEGV6UJY2GAM6R2IKYL3HG4KETB23V6MP5KVU6TZSIZ`) | [`CBVS44AT2ZSSGX473ZEHP3SOFU6DC7ISWRNP2J7MT3MRY5ZJ7XZXY5KO`](https://stellar.expert/explorer/testnet/contract/CBVS44AT2ZSSGX473ZEHP3SOFU6DC7ISWRNP2J7MT3MRY5ZJ7XZXY5KO) |
-| `OrbitraTestOFT` | [`0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96`](https://sepolia.etherscan.io/address/0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96) |
+| Tallyrail test OFT | [`0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96`](https://sepolia.etherscan.io/address/0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96) |
 
 One smallest transfer (10 atomic on Stellar, 1 minted on Sepolia): dispatch [`75f7879a…3631db`](https://stellar.expert/explorer/testnet/tx/75f7879ae80fa5f0a12a2d3f9f18a1a24fc73087e492690dac34cf370e3631db), mint [`0xacdd4fe9…5d756e`](https://sepolia.etherscan.io/tx/0xacdd4fe93f2ed2f456d49f6bf0fc2d0a52347540962a40cfa70d5bffd45d756e). Sent with the Stellar CLI; no signed record covers it.
 
@@ -86,9 +88,9 @@ One smallest transfer (1 atomic unit): dispatch [`6fdfd562…05108d`](https://st
   - `RailLayerzero`: `CAERXR7A245GWVDNFLGTYMVEGTV3M7AEMCQUY75OISKXKOOLMNJBTAQR` (`ORBLZ` SAC `CBLUMDB4HSDCA7H72VA7ISSFSTWDNLZIJZQD4V4IKBFFTYXLNJXHHHKO`)
   - `RailAxelar`: `CBLEARTJEXACZGD4LF2P4ZOYM2KIU5A5TIVJ75SNYJLOJ42QZLTAVTDE` (`ORBAX` ITS `CAI6IJKNKWFTPRIRSPVFN4XSF3UNBAJPBJ7EN4LKFYIS56HD5NBJQJY4`, `tokenId` `0x665fee1f4ee6f3ddfe9ac78dd75886d1e4b48b066698602295e10dfbfe5e144c`)
 - **Tallyrail Ethereum Sepolia**:
-  - `OrbitraVault`: `0x1324eE360C5e0B18fc793DE9712F3266447Da7BA`
+  - Tallyrail vault: `0x1324eE360C5e0B18fc793DE9712F3266447Da7BA`
   - `ReferenceDeposit`: `0x2A4951dec50691aCe423b828eDeA7bb190838F7d`
-  - `OrbitraTestOFT`: `0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342`
+  - Tallyrail test OFT: `0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342`
   - `ORBAX` `InterchainToken`: `0xd1b6312217c8ce503be60a067a3b70a663941d8a`
 
 ## Expected result

@@ -10,13 +10,13 @@ use orbitra_rail_common::{
     Action, Balance, BalanceObservation, Delegation, EvidenceLevel, NetworkId, PolicyState,
     PolicyVersion, Quote, Role, RouteCapability, RouteId, Rules, Status, Treasury, User,
 };
-use orbitra_sdk::poll::{
+use tallyrail_sdk::poll::{
     derive_idempotency_key, poll_intent, PollOptions, PollRuntime, PollStopReason,
 };
-use orbitra_sdk::{
+use tallyrail_sdk::{
     Client, CreateIntentRequest, HttpMethod, HttpRequest, HttpResponse, IntentPageRequest,
-    IntentRequest, MutationHeaders, NewIntent, OrbitraError, PageQuery, QuoteRequest,
-    ReceiptOutcome, RequestQuote, Transport,
+    IntentRequest, MutationHeaders, NewIntent, PageQuery, QuoteRequest, ReceiptOutcome,
+    RequestQuote, TallyrailError, Transport,
 };
 
 const UUID_ORG: &str = "00000000-0000-4000-8000-000000000001";
@@ -45,7 +45,7 @@ struct E07CTransport {
 }
 
 impl Transport for E07CTransport {
-    fn send(&self, req: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, req: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         let headers = BTreeMap::new();
         if req.method == HttpMethod::Post && req.url.ends_with("/api/v1/quotes") {
             return Ok(HttpResponse {
@@ -124,7 +124,7 @@ impl Transport for E07CTransport {
                 ),
             });
         }
-        Err(OrbitraError::invalid_request(format!(
+        Err(TallyrailError::invalid_request(format!(
             "Unhandled route {}",
             req.url
         )))
@@ -427,7 +427,7 @@ fn t_028_ts_and_rust_examples_match_canonical_string_amounts_and_outcome() {
 mod receipt_verify {
     use super::*;
     use orbitra_rail_common::{Receipt, ReceiptLegFinality};
-    use orbitra_sdk::verify::{
+    use tallyrail_sdk::verify::{
         bundle_digest, commitment_digest, parse_bundle, recheck_receipt, verify_receipt, Bundle,
         Commitment, CommitmentLeg, CurrentFinality, RecheckOutcome,
     };
@@ -634,9 +634,9 @@ mod receipt_verify {
     }
 
     impl Transport for Fresh {
-        fn send(&self, _req: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+        fn send(&self, _req: HttpRequest) -> Result<HttpResponse, TallyrailError> {
             match &self.body {
-                None => Err(OrbitraError::unavailable("timeout")),
+                None => Err(TallyrailError::unavailable("timeout")),
                 Some(b) => Ok(HttpResponse {
                     status: self.status,
                     headers: BTreeMap::new(),
@@ -718,9 +718,9 @@ mod receipt_verify {
         ];
         struct Mixed(String);
         impl Transport for Mixed {
-            fn send(&self, req: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+            fn send(&self, req: HttpRequest) -> Result<HttpResponse, TallyrailError> {
                 if req.url.contains("b.example") {
-                    return Err(OrbitraError::unavailable("blocked"));
+                    return Err(TallyrailError::unavailable("blocked"));
                 }
                 Ok(HttpResponse {
                     status: 200,
@@ -1230,10 +1230,10 @@ mod agt11 {
 
 mod rel15 {
     use orbitra_rail_common::{Error, ErrorCode};
-    use orbitra_sdk::{FailureKind, OrbitraError, SDK_API_VERSION};
+    use tallyrail_sdk::{FailureKind, TallyrailError, SDK_API_VERSION};
 
-    fn err(status: u16, code: ErrorCode) -> OrbitraError {
-        OrbitraError::new(
+    fn err(status: u16, code: ErrorCode) -> TallyrailError {
+        TallyrailError::new(
             status,
             Error {
                 code,
@@ -1280,8 +1280,8 @@ mod rel15 {
 }
 
 mod rel19 {
-    use orbitra_sdk::{HttpMethod, HttpRequest, HttpResponse, SandboxTransport, Transport};
     use std::collections::BTreeMap;
+    use tallyrail_sdk::{HttpMethod, HttpRequest, HttpResponse, SandboxTransport, Transport};
 
     fn req(url: &str, auth: bool) -> HttpRequest {
         let mut headers = BTreeMap::new();

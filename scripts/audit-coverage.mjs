@@ -924,9 +924,9 @@ export function runAudit(rootDir = DEFAULT_ROOT) {
     }
   }
 
-  const webMeta = canonicalNodePkgs.get("@orbitra/web");
+  const webMeta = canonicalNodePkgs.get("@tallyrail/web");
   if (!webMeta) {
-    errors.push("missing @orbitra/web package in apps/web/package.json");
+    errors.push("missing @tallyrail/web package in apps/web/package.json");
   } else {
     for (const reqScript of ["typecheck", "test", "build"]) {
       if (!Object.prototype.hasOwnProperty.call(webMeta.scripts, reqScript)) {

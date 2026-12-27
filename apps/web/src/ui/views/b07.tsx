@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { EvidenceDisclosure } from "@orbitra/sdk/r3";
+import type { EvidenceDisclosure } from "@tallyrail/sdk/r3";
 import { AlertBox, Button, Empty, Kv, Pill, Table } from "../primitives";
 import { show } from "../../r4";
 import { ActionForm, Json, Loaded, R4Page, useLoad, type R4Ctx } from "./r4-bits";

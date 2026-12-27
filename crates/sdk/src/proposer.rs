@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use crate::json::{self, Value};
 use crate::{
-    validate_path_segment, Client, HttpMethod, MutationHeaders, OrbitraError, Response, Transport,
+    validate_path_segment, Client, HttpMethod, MutationHeaders, Response, TallyrailError, Transport,
 };
 use stellar_xdr::curr::{
     HashIdPreimage, Limits, PublicKey, ReadXdr, ScAddress, ScVal, SorobanAuthorizedFunction,
@@ -26,10 +26,10 @@ pub struct ProposerAuthorization {
     pub signed: bool,
 }
 
-fn refused(what: &str) -> OrbitraError {
+fn refused(what: &str) -> TallyrailError {
     let mut error = crate::fallback_error_for_status(422);
     error.message = format!("Refusing to sign: {what}.");
-    OrbitraError::new(422, error)
+    TallyrailError::new(422, error)
 }
 
 /// `ORBITRA/INTENT/1` digest of the `BoundIntent` argument of `reserve`.
@@ -106,7 +106,7 @@ pub fn reserve_signing_hash(
     preimage: &str,
     treasury_contract: &str,
     digest: &str,
-) -> Result<[u8; 32], OrbitraError> {
+) -> Result<[u8; 32], TallyrailError> {
     let limits = Limits::len(64 * 1024);
     let parsed = HashIdPreimage::from_xdr_base64(preimage, limits.clone())
         .map_err(|_| refused("unreadable preimage"))?;
@@ -142,14 +142,14 @@ pub fn reserve_signing_hash(
     Ok(orbitra_domain::intent::sha256(&raw))
 }
 
-fn text(map: &mut BTreeMap<String, Value>, key: &str) -> Result<String, OrbitraError> {
+fn text(map: &mut BTreeMap<String, Value>, key: &str) -> Result<String, TallyrailError> {
     match map.remove(key) {
         Some(Value::Str(s)) => Ok(s),
         _ => Err(refused("malformed response")),
     }
 }
 
-fn decode(raw: &str) -> Result<ProposerAuthorization, OrbitraError> {
+fn decode(raw: &str) -> Result<ProposerAuthorization, TallyrailError> {
     let Value::Object(mut m) = json::parse(raw)? else {
         return Err(refused("malformed response"));
     };
@@ -192,7 +192,7 @@ impl<T: Transport> Client<T> {
         digest: &str,
         signature: Option<&[u8; 64]>,
         headers: &MutationHeaders,
-    ) -> Result<Response<ProposerAuthorization>, OrbitraError> {
+    ) -> Result<Response<ProposerAuthorization>, TallyrailError> {
         let iid = validate_path_segment("intentId", intent_id)?;
         let path = format!("/api/v1/intents/{iid}/proposer-authorization");
         // `digest` is checked hex and base64 needs no JSON escaping.
@@ -226,7 +226,7 @@ impl<T: Transport> Client<T> {
         sign: impl FnOnce(&[u8; 32]) -> [u8; 64],
         issue_headers: &MutationHeaders,
         sign_headers: &MutationHeaders,
-    ) -> Result<Response<ProposerAuthorization>, OrbitraError> {
+    ) -> Result<Response<ProposerAuthorization>, TallyrailError> {
         let issued = self.proposer_authorization(intent_id, digest, None, issue_headers)?;
         if issued.body.digest != digest {
             return Err(refused("the server answered for another digest"));

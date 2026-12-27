@@ -57,7 +57,7 @@ export default function SecurityPage() {
           <Feature
             icon="lock"
             title="Vault risks"
-            desc="OrbitraVault is non-upgradeable with immutable source references. Only outbound CCTP transfers with REFERENCE_DEPOSIT create reclaimable claims, and a failed deposit retains 100% of the funded net amount for the named beneficiary."
+            desc="Tallyrail vault is non-upgradeable with immutable source references. Only outbound CCTP transfers with REFERENCE_DEPOSIT create reclaimable claims, and a failed deposit retains 100% of the funded net amount for the named beneficiary."
             href="/docs/concepts/settlement-and-recovery"
             label="Read recovery rules"
           />

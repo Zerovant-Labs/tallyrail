@@ -11,18 +11,18 @@ Run Tallyrail in `ORBITRA_MODE=LOCAL` using frozen schemas and deterministic fix
 
 ```bash
 pnpm install
-pnpm --filter @orbitra/web dev   # http://localhost:3000
-pnpm --filter @orbitra/web typecheck
-pnpm --filter @orbitra/web build
-pnpm --filter @orbitra/web test
+pnpm --filter @tallyrail/web dev   # http://localhost:3000
+pnpm --filter @tallyrail/web typecheck
+pnpm --filter @tallyrail/web build
+pnpm --filter @tallyrail/web test
 bash scripts/verify-worker.sh E08
 ```
 
 ```ts
-import { Orbitra } from "@orbitra/sdk";
+import { Tallyrail } from "@tallyrail/sdk";
 
-const sdk = new Orbitra();
-// Foundation stub throws OrbitraUnavailableError (DEPENDENCY_UNAVAILABLE) in LOCAL mode.
+const sdk = new Tallyrail();
+// Foundation stub throws TallyrailUnavailableError (DEPENDENCY_UNAVAILABLE) in LOCAL mode.
 ```
 
 ## Expected result
@@ -31,7 +31,7 @@ Typecheck and unit tests pass with zero unverified live route claims.
 
 ## Failure path
 
-Calling `sdk.capabilities()` in the local foundation returns `OrbitraUnavailableError` (`DEPENDENCY_UNAVAILABLE`) until backend endpoints are enabled.
+Calling `sdk.capabilities()` in the local foundation returns `TallyrailUnavailableError` (`DEPENDENCY_UNAVAILABLE`) until backend endpoints are enabled.
 
 ## Related evidence
 

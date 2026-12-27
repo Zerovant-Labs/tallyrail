@@ -1,13 +1,15 @@
 //! Every service method must send the verb and path `spec/openapi.yaml` gives its operationId.
 
-use orbitra_sdk::{Client, HttpRequest, HttpResponse, MutationHeaders, OrbitraError, Transport};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use tallyrail_sdk::{
+    Client, HttpRequest, HttpResponse, MutationHeaders, TallyrailError, Transport,
+};
 
 #[derive(Default)]
 struct Record(RefCell<Vec<HttpRequest>>);
 impl Transport for Record {
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         self.0.borrow_mut().push(request);
         Ok(HttpResponse {
             status: 200,
@@ -15,7 +17,7 @@ impl Transport for Record {
             body: "{}".to_owned(),
         })
     }
-    fn send_bytes(&self, request: HttpRequest) -> Result<(u16, Vec<u8>), OrbitraError> {
+    fn send_bytes(&self, request: HttpRequest) -> Result<(u16, Vec<u8>), TallyrailError> {
         self.0.borrow_mut().push(request);
         Ok((200, Vec::new()))
     }

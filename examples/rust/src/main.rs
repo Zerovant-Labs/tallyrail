@@ -3,11 +3,11 @@ use std::collections::BTreeMap;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use orbitra_sdk::poll::{poll_intent, PollOptions, PollRuntime, PollStopReason};
-use orbitra_sdk::{
+use tallyrail_sdk::poll::{poll_intent, PollOptions, PollRuntime, PollStopReason};
+use tallyrail_sdk::{
     Action, Client, CreateIntentRequest, Error, ErrorCode, HttpMethod, HttpRequest, HttpResponse,
-    IntentPageRequest, IntentRequest, MutationHeaders, NewIntent, OrbitraError, PageQuery,
-    PlanRequest, ProposeRequest, QuoteRequest, ReceiptOutcome, RequestQuote, RouteId, Status,
+    IntentPageRequest, IntentRequest, MutationHeaders, NewIntent, PageQuery, PlanRequest,
+    ProposeRequest, QuoteRequest, ReceiptOutcome, RequestQuote, RouteId, Status, TallyrailError,
     Transport,
 };
 
@@ -35,7 +35,7 @@ struct LocalQuickstartTransport {
 }
 
 impl Transport for LocalQuickstartTransport {
-    fn send(&self, req: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, req: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         let headers = BTreeMap::new();
         if req.method == HttpMethod::Get && req.url.ends_with("/readyz") {
             return Ok(HttpResponse {
@@ -162,7 +162,7 @@ impl Transport for LocalQuickstartTransport {
             });
         }
 
-        Err(OrbitraError::invalid_request(format!(
+        Err(TallyrailError::invalid_request(format!(
             "Unhandled quickstart request: {}",
             req.url
         )))
@@ -191,15 +191,15 @@ struct LiveHttpTransport {
 }
 
 impl LiveHttpTransport {
-    fn from_env() -> Result<Self, OrbitraError> {
+    fn from_env() -> Result<Self, TallyrailError> {
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
-            .map_err(|err| OrbitraError::unavailable(format!("tokio init failed: {err}")))?;
+            .map_err(|err| TallyrailError::unavailable(format!("tokio init failed: {err}")))?;
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(20))
             .build()
-            .map_err(|err| OrbitraError::unavailable(format!("reqwest init failed: {err}")))?;
+            .map_err(|err| TallyrailError::unavailable(format!("reqwest init failed: {err}")))?;
         let session_cookie = std::env::var("ORBITRA_SESSION_COOKIE")
             .ok()
             .map(|v| v.trim().to_owned())
@@ -213,7 +213,7 @@ impl LiveHttpTransport {
 }
 
 impl Transport for LiveHttpTransport {
-    fn send(&self, req: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, req: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         self.runtime.block_on(async {
             let method = match req.method {
                 HttpMethod::Get => reqwest::Method::GET,
@@ -233,10 +233,9 @@ impl Transport for LiveHttpTransport {
                     .header("content-type", "application/json")
                     .body(body);
             }
-            let res = builder
-                .send()
-                .await
-                .map_err(|err| OrbitraError::unavailable(format!("HTTP request failed: {err}")))?;
+            let res = builder.send().await.map_err(|err| {
+                TallyrailError::unavailable(format!("HTTP request failed: {err}"))
+            })?;
             let status = res.status().as_u16();
             let mut headers = BTreeMap::new();
             for (k, v) in res.headers() {
@@ -245,7 +244,7 @@ impl Transport for LiveHttpTransport {
                 }
             }
             let body = res.text().await.map_err(|err| {
-                OrbitraError::unavailable(format!("HTTP body read failed: {err}"))
+                TallyrailError::unavailable(format!("HTTP body read failed: {err}"))
             })?;
             Ok(HttpResponse {
                 status,
@@ -262,7 +261,7 @@ enum ExampleTransport {
 }
 
 impl Transport for ExampleTransport {
-    fn send(&self, req: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, req: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         match self {
             Self::Local(inner) => inner.send(req),
             Self::Live(inner) => inner.send(req),
@@ -280,7 +279,7 @@ fn env_opt(name: &str) -> Option<String> {
 fn build_transport_and_base_url(
     poll_step: u32,
     target_intent_id: &str,
-) -> Result<(String, ExampleTransport, bool), OrbitraError> {
+) -> Result<(String, ExampleTransport, bool), TallyrailError> {
     if let Some(api_url) = env_opt("ORBITRA_API_URL") {
         let transport = LiveHttpTransport::from_env()?;
         return Ok((api_url, ExampleTransport::Live(transport), true));
@@ -296,7 +295,7 @@ fn build_transport_and_base_url(
     ))
 }
 
-fn run_health() -> Result<(), OrbitraError> {
+fn run_health() -> Result<(), TallyrailError> {
     let (base_url, transport, is_live) = build_transport_and_base_url(0, UUID_INTENT)?;
     let client = Client::new(base_url.clone(), &transport)?;
     let ready = client.ready()?;
@@ -313,7 +312,7 @@ fn run_health() -> Result<(), OrbitraError> {
     Ok(())
 }
 
-fn run_routes() -> Result<(), OrbitraError> {
+fn run_routes() -> Result<(), TallyrailError> {
     let (base_url, transport, is_live) = build_transport_and_base_url(0, UUID_INTENT)?;
     let client = Client::new(base_url.clone(), &transport)?;
     let page = client.routes(PageQuery {
@@ -366,7 +365,7 @@ fn can_submit_live(get: impl Fn(&str) -> Option<String>) -> bool {
     .all(|name| get(name).is_some())
 }
 
-fn run_quickstart(proposed: bool) -> Result<(), OrbitraError> {
+fn run_quickstart(proposed: bool) -> Result<(), TallyrailError> {
     let (base_url, transport, is_live) = build_transport_and_base_url(0, UUID_INTENT)?;
     let csrf = env_opt("ORBITRA_CSRF_TOKEN").unwrap_or_else(|| CSRF_TOKEN.to_owned());
     let client = Client::new(base_url.clone(), &transport)?.with_csrf(csrf);
@@ -434,7 +433,7 @@ fn run_quickstart(proposed: bool) -> Result<(), OrbitraError> {
             Some(id) => id,
             None if !is_live => UUID_DELEGATION.to_owned(),
             None => {
-                return Err(OrbitraError::invalid_request(
+                return Err(TallyrailError::invalid_request(
                     "Set ORBITRA_DELEGATION_ID to run a live proposal",
                 ))
             }
@@ -510,13 +509,13 @@ fn run_quickstart(proposed: bool) -> Result<(), OrbitraError> {
         poll_intent(
             &client,
             PollOptions::new(intent.id.clone()),
-            orbitra_sdk::poll::SystemPollRuntime,
+            tallyrail_sdk::poll::SystemPollRuntime,
         )?
     } else {
         poll_intent(&client, PollOptions::new(intent.id.clone()), clock)?
     };
     if snapshot.stop_reason != PollStopReason::Terminal {
-        return Err(OrbitraError::invalid_request(
+        return Err(TallyrailError::invalid_request(
             "Quickstart poll did not reach Terminal",
         ));
     }
@@ -524,10 +523,10 @@ fn run_quickstart(proposed: bool) -> Result<(), OrbitraError> {
     let final_intent = snapshot
         .intent
         .as_ref()
-        .ok_or_else(|| OrbitraError::invalid_request("Missing final intent"))?;
+        .ok_or_else(|| TallyrailError::invalid_request("Missing final intent"))?;
     let receipt = match snapshot.receipt {
         Some(ReceiptOutcome::Finalized(r)) => r,
-        _ => return Err(OrbitraError::invalid_request("Missing finalized receipt")),
+        _ => return Err(TallyrailError::invalid_request("Missing finalized receipt")),
     };
 
     // A receipt counts only if it matches what this caller asked for. A proposal returns no quote,
@@ -545,7 +544,7 @@ fn run_quickstart(proposed: bool) -> Result<(), OrbitraError> {
         && receipt.beneficiary.eq_ignore_ascii_case(&beneficiary)
         && within_limits;
     if !verified {
-        return Err(OrbitraError {
+        return Err(TallyrailError {
             status: 409,
             error: Error {
                 code: ErrorCode::StateConflict,
@@ -576,16 +575,16 @@ fn run_quickstart(proposed: bool) -> Result<(), OrbitraError> {
     Ok(())
 }
 
-fn status_label(status: orbitra_sdk::Status) -> &'static str {
+fn status_label(status: tallyrail_sdk::Status) -> &'static str {
     match status {
-        orbitra_sdk::Status::Completed => "COMPLETED",
-        orbitra_sdk::Status::Reclaimed => "RECLAIMED",
-        orbitra_sdk::Status::ActionFailed => "ACTION_FAILED",
+        tallyrail_sdk::Status::Completed => "COMPLETED",
+        tallyrail_sdk::Status::Reclaimed => "RECLAIMED",
+        tallyrail_sdk::Status::ActionFailed => "ACTION_FAILED",
         _ => "OTHER",
     }
 }
 
-fn run_inspect(intent_id: &str) -> Result<(), OrbitraError> {
+fn run_inspect(intent_id: &str) -> Result<(), TallyrailError> {
     let (base_url, transport, _) = build_transport_and_base_url(2, intent_id)?;
     let csrf = env_opt("ORBITRA_CSRF_TOKEN").unwrap_or_else(|| CSRF_TOKEN.to_owned());
     let client = Client::new(base_url, &transport)?.with_csrf(csrf);
@@ -635,7 +634,7 @@ fn main() -> ExitCode {
             let target = args.next().unwrap_or_else(|| UUID_INTENT.to_owned());
             run_inspect(&target)
         }
-        Some(other) => Err(OrbitraError::invalid_request(format!(
+        Some(other) => Err(TallyrailError::invalid_request(format!(
             "Unsupported example subcommand: {other}"
         ))),
     };
@@ -718,7 +717,7 @@ mod tests {
         assert_eq!(client.ready().expect("ready").status(), 200);
         assert_eq!(
             client.capabilities().expect("caps").mode,
-            orbitra_sdk::Mode::Testnet
+            tallyrail_sdk::Mode::Testnet
         );
         srv.join().expect("server thread");
     }

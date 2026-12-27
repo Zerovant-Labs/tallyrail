@@ -4,7 +4,7 @@ import { createElement, isValidElement, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import Link from "next/link.js";
 import remarkGfm from "remark-gfm";
-import type { components } from "@orbitra/generated-types";
+import type { components } from "@tallyrail/generated-types";
 
 export type RouteCapability = components["schemas"]["RouteCapability"];
 export type EvidenceLevel = components["schemas"]["EvidenceLevel"];
@@ -276,7 +276,7 @@ export const LIVE_TESTNET_CONTRACTS: readonly LiveTestnetContract[] = [
     detail: "Encodes SendToHub interchain_transfer payloads, pays XLM gas, and burns ORBAX via CC7LAC4S...",
   },
   {
-    label: "Sepolia OrbitraVault",
+    label: "Sepolia Tallyrail vault",
     chain: "eip155:11155111",
     address: "0x1324eE360C5e0B18fc793DE9712F3266447Da7BA",
     explorerUrl: "https://sepolia.etherscan.io/address/0x1324eE360C5e0B18fc793DE9712F3266447Da7BA",
@@ -290,7 +290,7 @@ export const LIVE_TESTNET_CONTRACTS: readonly LiveTestnetContract[] = [
     detail: "Capped destination deposit target proving both COMPLETED execution and over-cap RECOVERABLE reclaim",
   },
   {
-    label: "Sepolia OrbitraTestOFT (ORBLZ)",
+    label: "Sepolia Tallyrail test OFT (ORBLZ)",
     chain: "eip155:11155111",
     address: "0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342",
     explorerUrl: "https://sepolia.etherscan.io/address/0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342",
@@ -325,7 +325,7 @@ export const LIVE_TESTNET_CONTRACTS: readonly LiveTestnetContract[] = [
     detail: "LayerZero rail bound to that treasury. Tested with the Stellar CLI, not configured in the app.",
   },
   {
-    label: "OrbitraTestOFT (2026-12-25)",
+    label: "Tallyrail test OFT (2026-12-25)",
     chain: "eip155:11155111",
     address: "0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96",
     explorerUrl: "https://sepolia.etherscan.io/address/0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96",
@@ -367,7 +367,7 @@ export const LIVE_TESTNET_CONTRACTS: readonly LiveTestnetContract[] = [
     detail: "LayerZero rail bound to that treasury. Configured in the app.",
   },
   {
-    label: "OrbitraTestOFT (2026-12-26)",
+    label: "Tallyrail test OFT (2026-12-26)",
     chain: "eip155:11155111",
     address: "0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350",
     explorerUrl: "https://sepolia.etherscan.io/address/0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350",
@@ -435,7 +435,7 @@ export const LIVE_TESTNET_PROOFS: readonly LiveTestnetProof[] = [
     chain: "eip155:11155111",
     txHash: "0x91659b13ef31a2f693f32fb4ed9d7b880f568d9153260fc72cfe296d277e8cf1",
     explorerUrl: "https://sepolia.etherscan.io/tx/0x91659b13ef31a2f693f32fb4ed9d7b880f568d9153260fc72cfe296d277e8cf1",
-    detail: "OrbitraVault funded ReferenceDeposit (after receiveCctp 0x700cce...eb65e; withdrawn via 0x32b568...fe7f)",
+    detail: "Tallyrail vault funded ReferenceDeposit (after receiveCctp 0x700cce...eb65e; withdrawn via 0x32b568...fe7f)",
   },
   {
     id: "L04-REJECT",
@@ -467,7 +467,7 @@ export const LIVE_TESTNET_PROOFS: readonly LiveTestnetProof[] = [
     chain: "eip155:11155111",
     txHash: "0x44782e940f74876b29f610ade3b908cce39aac163831458ae0981f465e504ff8",
     explorerUrl: "https://sepolia.etherscan.io/tx/0x44782e940f74876b29f610ade3b908cce39aac163831458ae0981f465e504ff8",
-    detail: "Autonomous Executor delivery minted 100000 atomic ORBLZ on OrbitraTestOFT (0x48b4f4...8342)",
+    detail: "Autonomous Executor delivery minted 100000 atomic ORBLZ on Tallyrail test OFT (0x48b4f4...8342)",
   },
   {
     id: "L07-DISPATCH",
@@ -602,7 +602,7 @@ export const FIXTURE_SCENARIOS: readonly FixtureScenario[] = [
       "ACTION_FAILED",
       "RECOVERABLE",
     ],
-    summary: "2.0000000 USDC exceeded the 1.500000 ReferenceDeposit capacity. 1.990000 USDC remains recoverable in OrbitraVault.",
+    summary: "2.0000000 USDC exceeded the 1.500000 ReferenceDeposit capacity. 1.990000 USDC remains recoverable in Tallyrail vault.",
   },
   {
     id: "reclaimed",
@@ -871,7 +871,7 @@ export const DOC_ENTRIES: readonly DocSpec[] = [
     "sourceFile": "docs/developers/sdk.md",
     "section": "Developers",
     "title": "SDK guide",
-    "description": "TypeScript (@orbitra/sdk) and Rust (orbitra-sdk) client initialization and polling rules.",
+    "description": "TypeScript (@tallyrail/sdk) and Rust (tallyrail-sdk) client initialization and polling rules.",
     "authority": "OpenAPI, SDK and errors"
   },
   {

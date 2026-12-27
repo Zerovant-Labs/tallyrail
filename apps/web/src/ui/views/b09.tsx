@@ -1,6 +1,6 @@
 "use client";
 
-import type { ProviderStats, RouteComparisons } from "@orbitra/sdk/r3";
+import type { ProviderStats, RouteComparisons } from "@tallyrail/sdk/r3";
 import { share } from "../../r4d";
 import { AlertBox, Card, CardHead, Empty, Kv, Pill } from "../primitives";
 import { Loaded, R4Page, useLoad, type R4Ctx } from "./r4-bits";
@@ -56,7 +56,7 @@ function Routing({ r3, treasuryId }: R4Ctx) {
         <AlertBox title="Not run or checked by this page" tone="warn">
           The proposal-to-receipt examples and sandbox isolation are checks for a clean host. This screen records no result for them.
         </AlertBox>
-        <Kv label="SDK reads behind this page"><span className="mono">OrbitraR3Client.compareRoutes, getProviderStats</span></Kv>
+        <Kv label="SDK reads behind this page"><span className="mono">TallyrailR3Client.compareRoutes, getProviderStats</span></Kv>
         <Kv label="Runnable examples"><span className="mono">examples/rust, examples/typescript</span> (see <span className="mono">examples/README.md</span>)</Kv>
       </Card>
     </>

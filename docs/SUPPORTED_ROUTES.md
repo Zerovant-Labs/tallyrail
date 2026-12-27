@@ -14,7 +14,7 @@ Tallyrail currently supports four directional testnet routes between Stellar Tes
 
 | Route ID | Direction | Provider | Asset | Operation | Policy enforcement | Recovery | Manifest status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `cctp-stellar-sepolia-usdc-v1` | Stellar Testnet (domain `27`) -> Sepolia (domain `0`) | Circle CCTP V2 | USDC (7 decimals on Stellar, 6 on Sepolia) | `TRANSFER_AND_ACTION` (`OrbitraVault` + `ReferenceDeposit`) | Yes, on-chain in `TreasuryPolicy` (route id `1`) | Yes: beneficiary retry or reclaim | `LIVE_VERIFIED`, enabled |
+| `cctp-stellar-sepolia-usdc-v1` | Stellar Testnet (domain `27`) -> Sepolia (domain `0`) | Circle CCTP V2 | USDC (7 decimals on Stellar, 6 on Sepolia) | `TRANSFER_AND_ACTION` (Tallyrail vault + `ReferenceDeposit`) | Yes, on-chain in `TreasuryPolicy` (route id `1`) | Yes: beneficiary retry or reclaim | `LIVE_VERIFIED`, enabled |
 | `cctp-sepolia-stellar-usdc-v1` | Sepolia (domain `0`) -> Stellar Testnet (domain `27`) | Circle CCTP V2 | USDC | `TRANSFER` (burn, attest, `mint_and_forward`) | No. Assisted funding, EOA-signed; admin funding approval is a separate single-use digest | None | `LIVE_VERIFIED`, enabled |
 | `oft-stellar-sepolia-orblz-v1` | Stellar (EID `40600`) -> Sepolia (EID `40161`) | LayerZero V2 OFT | `ORBLZ` test token | `TRANSFER` (lock on Stellar, mint remote OFT) | Yes (route id `3`) | None | `LIVE_VERIFIED`, enabled |
 | `its-stellar-sepolia-orbax-v1` | `stellar-2026-q1-2` -> `ethereum-sepolia` | Axelar ITS | `ORBAX` test token | `TRANSFER` (burn on Stellar, mint on Sepolia) | Yes (route id `4`) | None | `LIVE_VERIFIED`, enabled |
@@ -25,7 +25,7 @@ Per-route detail:
 | :--- | :--- | :--- | :--- |
 | `cctp-stellar-sepolia-usdc-v1` | Operator-signed `TreasuryPolicy.dispatch` calls `RailCctp.burn` after approvals and reservation | `OrbitraVault.receiveCctp` verifies the Circle attestation and funds a claim; beneficiary calls `execute` to deposit into `ReferenceDeposit` | `gross % 10 == 0` (7 -> 6 decimals; dust rejected); frozen spec max `20000000` atomic |
 | `cctp-sepolia-stellar-usdc-v1` | Sepolia EOA burn via CCTP V2 (Standard or Fast Transfer) | Circle attestation via Iris, then Stellar `mint_and_forward` | Frozen spec max `3000000` atomic |
-| `oft-stellar-sepolia-orblz-v1` | `TreasuryPolicy.dispatch` calls `RailLayerzero.send_oft`; `DEFAULT_LZ_RECEIVE_GAS = 800_000` | LayerZero Executor calls `lzReceive` on `OrbitraTestOFT` | 7 -> 6 decimals, `gross % 10 == 0`; `1000000` Stellar atomic mints `100000` |
+| `oft-stellar-sepolia-orblz-v1` | `TreasuryPolicy.dispatch` calls `RailLayerzero.send_oft`; `DEFAULT_LZ_RECEIVE_GAS = 800_000` | LayerZero Executor calls `lzReceive` on Tallyrail test OFT | 7 -> 6 decimals, `gross % 10 == 0`; `1000000` Stellar atomic mints `100000` |
 | `its-stellar-sepolia-orbax-v1` | `TreasuryPolicy.dispatch` calls `RailAxelar.send_its` | Axelar Hub two-hop relay, then ITS mint on Sepolia `InterchainToken` | 6 -> 6 decimals; frozen spec max `1000000` atomic |
 
 Each policy governs one source asset, so the `routes` list of a policy only makes sense for routes that carry that asset (a USDC policy covers the CCTP outbound route; an `ORBLZ` or `ORBAX` policy would be a separate policy version on the contract's asset rule). Route id `2` (inbound CCTP) exists as an enum value but outbound intent validation rejects it: inbound is never policy-spent.

@@ -13,7 +13,7 @@ A treasury intent binds an exact SHA-256 digest over `epoch`, `org`, `treasury`,
 
 ## Expected result
 
-Source debits happen only after threshold admin approval and active limit checks on Soroban. Destination receipt creates a segregated claim in `OrbitraVault`.
+Source debits happen only after threshold admin approval and active limit checks on Soroban. Destination receipt creates a segregated claim in Tallyrail vault.
 
 ## Failure path
 

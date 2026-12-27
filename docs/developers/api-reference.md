@@ -65,7 +65,7 @@ A grant narrows an organization user to read-only on one treasury. A user withou
 
 ### SDK parity
 
-TypeScript helpers live in `@orbitra/sdk/r3` (`packages/sdk/src/r3.ts`) and Rust helpers in `orbitra_sdk::r3` (`crates/sdk/src/r3.rs`).
+TypeScript helpers live in `@tallyrail/sdk/r3` (`packages/sdk/src/r3.ts`) and Rust helpers in `tallyrail_sdk::r3` (`crates/sdk/src/r3.rs`).
 
 ## Governance, limits, risk, evidence, orders and enterprise (SDK 1.3.0)
 

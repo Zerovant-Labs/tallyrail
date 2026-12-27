@@ -6,7 +6,7 @@
 //! agrees with itself and with the caller's own expected values. Neither fetches live chain data.
 
 use crate::json::{self, Value};
-use crate::OrbitraError;
+use crate::TallyrailError;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -68,11 +68,11 @@ pub struct SettlementReport {
 
 type Obj = BTreeMap<String, Value>;
 
-fn bad(what: &str) -> OrbitraError {
-    OrbitraError::invalid_request(format!("Settlement receipt: invalid {what}."))
+fn bad(what: &str) -> TallyrailError {
+    TallyrailError::invalid_request(format!("Settlement receipt: invalid {what}."))
 }
 
-fn obj(v: Option<Value>, what: &str) -> Result<Obj, OrbitraError> {
+fn obj(v: Option<Value>, what: &str) -> Result<Obj, TallyrailError> {
     match v {
         None | Some(Value::Null) => Ok(Obj::new()),
         Some(Value::Object(o)) => Ok(o),
@@ -80,7 +80,7 @@ fn obj(v: Option<Value>, what: &str) -> Result<Obj, OrbitraError> {
     }
 }
 
-fn text(o: &mut Obj, key: &str) -> Result<Option<String>, OrbitraError> {
+fn text(o: &mut Obj, key: &str) -> Result<Option<String>, TallyrailError> {
     match o.remove(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::Str(s)) => Ok(Some(s)),
@@ -88,7 +88,7 @@ fn text(o: &mut Obj, key: &str) -> Result<Option<String>, OrbitraError> {
     }
 }
 
-fn units(o: &mut Obj, key: &str) -> Result<Option<u128>, OrbitraError> {
+fn units(o: &mut Obj, key: &str) -> Result<Option<u128>, TallyrailError> {
     let Some(s) = text(o, key)? else {
         return Ok(None);
     };
@@ -100,7 +100,7 @@ fn units(o: &mut Obj, key: &str) -> Result<Option<u128>, OrbitraError> {
     }
 }
 
-fn int(o: &mut Obj, key: &str) -> Result<Option<i64>, OrbitraError> {
+fn int(o: &mut Obj, key: &str) -> Result<Option<i64>, TallyrailError> {
     match o.remove(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::Int(n)) if n >= 0 => Ok(Some(n)),
@@ -108,7 +108,7 @@ fn int(o: &mut Obj, key: &str) -> Result<Option<i64>, OrbitraError> {
     }
 }
 
-fn pick(o: &mut Obj, key: &str, default: &str, all: &[&str]) -> Result<String, OrbitraError> {
+fn pick(o: &mut Obj, key: &str, default: &str, all: &[&str]) -> Result<String, TallyrailError> {
     let v = text(o, key)?.unwrap_or_else(|| default.to_owned());
     if all.contains(&v.as_str()) {
         Ok(v)
@@ -118,11 +118,11 @@ fn pick(o: &mut Obj, key: &str, default: &str, all: &[&str]) -> Result<String, O
 }
 
 /// Parse only: errors on a malformed response. Unknown extra fields are ignored.
-pub fn parse_settlement(raw: &str) -> Result<Settlement, OrbitraError> {
+pub fn parse_settlement(raw: &str) -> Result<Settlement, TallyrailError> {
     from_value(json::parse(raw)?)
 }
 
-fn from_value(value: Value) -> Result<Settlement, OrbitraError> {
+fn from_value(value: Value) -> Result<Settlement, TallyrailError> {
     let mut r = obj(Some(value), "receipt")?;
     if r.remove("version") != Some(Value::Int(1)) {
         return Err(bad("version"));

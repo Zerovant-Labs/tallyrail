@@ -1,6 +1,6 @@
 "use client";
 
-import type { SettlementPlan, SettlementPlanInput, R3MutationOptions } from "@orbitra/sdk/r3";
+import type { SettlementPlan, SettlementPlanInput, R3MutationOptions } from "@tallyrail/sdk/r3";
 import { useRef, useState } from "react";
 import { idempotencyKeys, r4Failure, type R4Failure } from "../../r4";
 import { AlertBox, Button, Card, CardHead, Field } from "../primitives";

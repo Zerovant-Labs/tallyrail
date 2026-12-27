@@ -74,14 +74,14 @@ export default function ProductPage() {
           <Feature
             icon="transfer"
             title="Execution"
-            desc="Every transfer binds a wallet digest approval (ORBITRA/INTENT/1), a single-use dispatch nonce, independent source and destination observation and ledger reconciliation."
+            desc="Every transfer binds a wallet approval of the SHA-256 intent digest, a single-use dispatch nonce, independent source and destination observation and ledger reconciliation."
             href="/app/transfers/new"
             label="Prepare a transfer"
           />
           <Feature
             icon="recovery"
             title="Claims"
-            desc="A failed or stalled outbound CCTP reference deposit keeps a segregated OrbitraVault claim that only the named beneficiary can retry or reclaim: at once after a capacity rejection, otherwise 24 hours after funding."
+            desc="A failed or stalled outbound CCTP reference deposit keeps a segregated Tallyrail vault claim that only the named beneficiary can retry or reclaim: at once after a capacity rejection, otherwise 24 hours after funding."
             href="/app/recovery"
             label="View recovery"
           />

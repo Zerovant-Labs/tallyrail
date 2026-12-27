@@ -29,7 +29,7 @@ const RAIL_TOPOLOGIES: Record<RailKey, RailTopologyMeta> = {
     routeId: "cctp-stellar-sepolia-usdc-v1",
     providerIds: "Stellar Domain 27 -> Sepolia Domain 0",
     precision: "7 -> 6 decimals (7th-digit dust rejected)",
-    vaultTitle: "OrbitraVault + ReferenceDeposit",
+    vaultTitle: "Tallyrail vault + ReferenceDeposit",
     vaultDetail: "Verifies 92B ORB1 hook, executes deposit, preserves claim on fail",
     recoveryTitle: "24h Beneficiary Reclaim",
     recoveryDetail: "Eligible: retry deposit or reclaim 100% net claim on Sepolia",
@@ -43,7 +43,7 @@ const RAIL_TOPOLOGIES: Record<RailKey, RailTopologyMeta> = {
     routeId: "oft-stellar-sepolia-orblz-v1",
     providerIds: "Stellar EID 40600 -> Sepolia EID 40161",
     precision: "7 -> 6 shared decimals (fee capped pre-sign)",
-    vaultTitle: "Sepolia OrbitraTestOFT",
+    vaultTitle: "Sepolia Tallyrail test OFT",
     vaultDetail: "Peer-wired OFT credit verified by configured DVN quorum",
     recoveryTitle: "Destination Token Finality",
     recoveryDetail: "Transfer-only rail: delivered tokens credit beneficiary directly",
@@ -60,7 +60,7 @@ const RAIL_TOPOLOGIES: Record<RailKey, RailTopologyMeta> = {
     vaultTitle: "ITS Hub & TokenManager",
     vaultDetail: "Amplifier verifier quorum + canonical interchain token delta",
     recoveryTitle: "Destination Token Finality",
-    recoveryDetail: "Transfer-only rail: no escrowed OrbitraVault recovery slot",
+    recoveryDetail: "Transfer-only rail: no escrowed Tallyrail vault recovery slot",
     recoveryEligible: false,
     blocker: "B03 ITS registry & WASM digest pending (LOCAL)",
   },
@@ -331,7 +331,7 @@ const CHOREOGRAPHY_STAGES: readonly ChoreographyStage[] = [
     boundary: "Stellar Testnet · treasury-policy.wasm",
     machine: "DRAFT -> AWAITING_APPROVAL -> AUTHORIZED",
     ledgerMove: "No debit or hold; policy caps evaluated off-chain then verified on-chain",
-    safeguard: "Admins sign SHA-256 digest ORBITRA/INTENT/1 with strict expiry; agents cannot self-approve",
+    safeguard: "Admins sign a domain-separated SHA-256 intent digest with strict expiry; agents cannot self-approve",
   },
   {
     id: "send",
@@ -504,7 +504,7 @@ function deriveReplaySteps(scenarioId: "success" | "recoverable" | "reclaimed"):
           state: "COMPLETED",
           chain: "eip155:11155111",
           nodeIndex: 3,
-          note: "OrbitraVault executes ReferenceDeposit.deposit; 995,000 atomic USDC (0.995000 USDC) settled in full.",
+          note: "Tallyrail vault executes ReferenceDeposit.deposit; 995,000 atomic USDC (0.995000 USDC) settled in full.",
           buckets: { held: 0, transit: 0, fees: 1, claim: 0, deposit: 99, beneficiary: 0 },
         },
   ];
@@ -553,7 +553,7 @@ export function InteractiveSettlementReplay({
   const nodes = [
     { label: "Stellar Policy", sub: "treasury-policy" },
     { label: "CCTP Attester", sub: "Domain 27 -> 0" },
-    { label: "OrbitraVault", sub: "Sepolia Vault" },
+    { label: "Tallyrail vault", sub: "Sepolia Vault" },
     {
       label: scenarioId === "success" ? "ReferenceDeposit" : "Beneficiary Claim",
       sub: scenarioId === "success" ? "Final Deposit" : "100% Recovery",

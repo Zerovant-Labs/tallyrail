@@ -1,6 +1,6 @@
 "use client";
 
-import type { GovernanceProposal, LimitsPreflight } from "@orbitra/sdk/r3";
+import type { GovernanceProposal, LimitsPreflight } from "@tallyrail/sdk/r3";
 import { AlertBox, Empty, Kv, Pill, Table } from "../primitives";
 import { ProposalCard } from "./b01";
 import { ActionForm, FactRow, Loaded, R4Page, useLoad, type R4Action, type R4Ctx } from "./r4-bits";

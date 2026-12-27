@@ -72,7 +72,7 @@ export function BundleUploadView() {
             {checked.report.integrityOk ? (
               <>
                 {/* The parsed bundle holds only allowlisted fields. */}
-                <a download="orbitra-receipt-bundle.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(checked.bundle))}`}>
+                <a download="tallyrail-receipt-bundle.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(checked.bundle))}`}>
                   Download sanitized bundle
                 </a>{" "}
               </>

@@ -1,5 +1,5 @@
 {
-  "name": "@orbitra/sdk",
+  "name": "@tallyrail/sdk",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     "./r3": "./src/r3.ts"
   },
   "dependencies": {
-    "@orbitra/generated-types": "workspace:*"
+    "@tallyrail/generated-types": "workspace:*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,4 +1,4 @@
-import { parseReceiptBundle, verifyReceipt, type OfflineReport, type ReceiptBundle } from "@orbitra/sdk";
+import { parseReceiptBundle, verifyReceipt, type OfflineReport, type ReceiptBundle } from "@tallyrail/sdk";
 
 export const MAX_BUNDLE_BYTES = 256 * 1024;
 

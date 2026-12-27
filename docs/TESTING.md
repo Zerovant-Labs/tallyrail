@@ -49,7 +49,7 @@ pnpm install --frozen-lockfile
 2. Typecheck and test the TypeScript SDK (add `build` if a build script is defined in `packages/sdk/package.json`):
 
 ```bash
-pnpm --filter @orbitra/sdk typecheck && pnpm --filter @orbitra/sdk test
+pnpm --filter @tallyrail/sdk typecheck && pnpm --filter @tallyrail/sdk test
 ```
 
 3. Check Rust formatting across the workspace:

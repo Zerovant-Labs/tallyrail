@@ -6,7 +6,7 @@ Tallyrail recovery is narrow and exact. It applies only to funds that actually a
 
 | Route | Recovery |
 | :--- | :--- |
-| `cctp-stellar-sepolia-usdc-v1` with action `REFERENCE_DEPOSIT` | **Yes** (`OrbitraVault` claim: retry or reclaim) |
+| `cctp-stellar-sepolia-usdc-v1` with action `REFERENCE_DEPOSIT` | **Yes** (Tallyrail vault claim: retry or reclaim) |
 | `cctp-sepolia-stellar-usdc-v1` | No |
 | `oft-stellar-sepolia-orblz-v1` | No |
 | `its-stellar-sepolia-orbax-v1` | No |

@@ -6,7 +6,7 @@ This roadmap separates what is shipped, what is in flight, and what is a hypothe
 
 - Soroban `TreasuryPolicy` with versioned policies, grants, exact-intent approvals, reservations, pause, revoke, admin-gated `pin_wasm`/`upgrade`/`rollback`.
 - Rails: Circle CCTP V2 (outbound with destination action, inbound assisted funding), LayerZero OFT V2 (ORBLZ), Axelar ITS (ORBAX).
-- Sepolia `OrbitraVault` and `ReferenceDeposit` with retry and reclaim.
+- Sepolia Tallyrail vault and `ReferenceDeposit` with retry and reclaim.
 - Axum API, indexer, PostgreSQL 17 schema with forced RLS, TypeScript and Rust SDKs, deterministic agent planner, Next.js web app and docs portal.
 - Live evidence L01-L08 (see [README](../README.md), [TESTING](TESTING.md)).
 
@@ -35,14 +35,14 @@ Every row is verified locally or with fixtures only. None has live proof, indepe
 | Webhooks | none | Signed delivery with 30-day retry and endpoint probe. Tested with a local double only; no external delivery proof. |
 | Incidents | `/app/incidents` | Read-only list. No assign or resolve route. Not deployed. |
 
-## Merged in PR 42 and PR 43 (deployment to the public host not recorded)
+## Merged in PR 42 and PR 43 (`/judge` and `/verify` answer on the public host, 2026-12-27)
 
 - Web: wallet-free `/judge` preview with a simulated guided journey and a historical L03/L04 panel, offline receipt bundle check at `/verify`, reordered homepage, status page that reports only observed health.
 - API and indexer: audit fixes listed in [LIMITATIONS](LIMITATIONS.md#5-audit-finding-dispositions), and an indexer audit append race fix.
 - Testnet: policy [deployment](../evidence/e01/testnet/deployment.md) and [upgrade rehearsal](../evidence/e01/testnet/upgrade-rehearsal.md); `sepolia-verify.sh` has prepare, broadcast and readback modes. One CCTP round trip in both directions with new contracts, by CLI ([record](../evidence/e01/testnet/cctp-live.md)).
 - Passkeys: [inventory only](engineering/passkey-inventory.md). No passkey or SEP-45 code exists.
 
-Next: run CCTP through the API, indexer and web app and move the manifest to the new contracts; prove LayerZero and Axelar; close the remaining audit findings.
+Since then CCTP has run through the API, indexer and web app, the manifest names the new contracts, and LayerZero and Axelar each completed one web transfer on testnet ([run](testing/web-verification.md#layerzero-and-axelar-in-the-web-app-2026-12-25-and-2026-12-26-utc)). Next: sign the current-deployment record and close the remaining audit findings.
 
 ## Candidate next steps (hypotheses)
 

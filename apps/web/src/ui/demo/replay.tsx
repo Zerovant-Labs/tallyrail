@@ -143,7 +143,7 @@ const STATE_NOTE: Record<string, string> = {
   RECEIVED: "Destination credit observed on Sepolia.",
   ACTION_PENDING: "Destination action submitted to the vault.",
   ACTION_FAILED: "Destination action failed after receipt. The bridge transfer stays final.",
-  RECOVERABLE: "Net funds are held as an eligible claim in OrbitraVault.",
+  RECOVERABLE: "Net funds are held as an eligible claim in Tallyrail vault.",
   RECLAIMED: "Beneficiary reclaimed the full claim from the vault.",
   COMPLETED: "ReferenceDeposit action completed and verified.",
   DENIED: "Policy denied the intent before any hold or debit.",

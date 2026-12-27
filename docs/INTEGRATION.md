@@ -1,6 +1,6 @@
 # Integration Guide
 
-How to integrate with Orbitra: REST API, TypeScript and Rust SDKs, runnable examples and direct contract calls. The canonical API definition is [spec/openapi.yaml](../spec/openapi.yaml). This page summarizes it and does not replace it.
+How to integrate with Tallyrail: REST API, TypeScript and Rust SDKs, runnable examples and direct contract calls. The canonical API definition is [spec/openapi.yaml](../spec/openapi.yaml). This page summarizes it and does not replace it.
 
 Tallyrail is a testnet release and is not audited. There is no mainnet. There is no Tallyrail command-line tool in this repository; use the SDKs, the examples, or the `stellar` CLI against contracts.
 
@@ -42,12 +42,12 @@ Important semantics:
 
 ## TypeScript SDK
 
-`@orbitra/sdk` lives at `packages/sdk/` and is `private: true` in this repository. It is not published to npm. Import it from source or via the pnpm workspace.
+`@tallyrail/sdk` lives at `packages/sdk/` and is `private: true` in this repository. It is not published to npm. Import it from source or via the pnpm workspace.
 
 ```ts
-import { Orbitra, pollIntent } from "@orbitra/sdk";
+import { Tallyrail, pollIntent } from "@tallyrail/sdk";
 
-const client = new Orbitra({
+const client = new Tallyrail({
   baseUrl: process.env.ORBITRA_API_URL!,
   csrf: process.env.ORBITRA_CSRF_TOKEN, // required for mutating calls
   timeoutMs: 15_000,
@@ -57,13 +57,13 @@ const routes = await client.routes();
 ```
 
 - One method per operation id: `capabilities`, `routes`, `createPolicy`, `simulate`, `activate`, `quote`, `createIntent`, `evaluate`, `approve`, `prepare`, `submit`, `receipt`, `recovery`, `retry`, `reclaim`, `ledger`, `audit`, `propose` and the rest.
-- `OrbitraError` carries the HTTP status and the parsed error envelope.
+- `TallyrailError` carries the HTTP status and the parsed error envelope.
 - Helpers exported from `packages/sdk/src/poll.ts`: `pollIntent`, `IntentPoller`, `deriveIdempotencyKey`, `IdempotencyGuard`, and interval constants. `pollIntent` takes `PollIntentOptions` (`intentId`, `fetchReceipt`, `stopOnRecoverable`, interval and `maxDurationMs` options, `signal`, `onUpdate`) and stops at a terminal status.
-- Types are generated from the OpenAPI file into `@orbitra/generated-types`.
+- Types are generated from the OpenAPI file into `@tallyrail/generated-types`.
 
 ## Rust SDK
 
-`orbitra-sdk` (`crates/sdk/`) exposes a `Client` built from a base URL and a transport, with `with_csrf`, `with_origin`, `with_timeout_ms` and `with_max_get_retries` builders, typed operations matching the OpenAPI ids, and a polling module (`crates/sdk/src/poll.rs`). Parity with the TypeScript SDK is covered by tests (see [TESTING.md](TESTING.md)).
+`tallyrail-sdk` (`crates/sdk/`) exposes a `Client` built from a base URL and a transport, with `with_csrf`, `with_origin`, `with_timeout_ms` and `with_max_get_retries` builders, typed operations matching the OpenAPI ids, and a polling module (`crates/sdk/src/poll.rs`). Parity with the TypeScript SDK is covered by tests (see [TESTING.md](TESTING.md)).
 
 ## Examples
 
@@ -103,7 +103,7 @@ Integrators and operators can call `TreasuryPolicy` directly with the `stellar` 
 
 Contract error codes (`ContractError`, 1 to 16): `Auth`, `Version`, `Paused`, `Expired`, `Route`, `Amount`, `Budget`, `Approval`, `Replay`, `Recipient`, `Fee`, `Evidence`, `State`, `Provider`, `Capacity`, `Resource`.
 
-On Sepolia, `OrbitraVault` exposes `receiveCctp(message, attestation)` (anyone), `execute(digest, attempt)` and `reclaim(digest)` (beneficiary only), and `claims(digest)`. `ReferenceDeposit` exposes `deposit` (vault only) and `withdraw(digest)` (beneficiary only).
+On Sepolia, Tallyrail vault exposes `receiveCctp(message, attestation)` (anyone), `execute(digest, attempt)` and `reclaim(digest)` (beneficiary only), and `claims(digest)`. `ReferenceDeposit` exposes `deposit` (vault only) and `withdraw(digest)` (beneficiary only).
 
 Deployed addresses: [reference/contract-addresses.md](reference/contract-addresses.md). Harness scripts that use these calls live in `scripts/testnet/` and require operator-funded test identities. Never commit keys.
 

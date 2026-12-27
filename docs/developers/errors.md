@@ -26,7 +26,7 @@ A second `prepare` for a step that already has a sent transaction hash returns `
 
 ## Expected result
 
-Treasury policy contract errors `1..18` map to API codes through `CONTRACT_ERRORS` in `@orbitra/sdk` and `contract_error` in `orbitra_sdk`. The API does not return contract codes itself.
+Treasury policy contract errors `1..18` map to API codes through `CONTRACT_ERRORS` in `@tallyrail/sdk` and `contract_error` in `tallyrail_sdk`. The API does not return contract codes itself.
 
 | Contract code | Name | API code |
 |---|---|---|

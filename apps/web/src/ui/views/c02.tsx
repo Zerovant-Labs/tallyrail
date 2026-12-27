@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Exposure, LiquidityStress } from "@orbitra/sdk/r3";
+import type { Exposure, LiquidityStress } from "@tallyrail/sdk/r3";
 import { bpsText, gasQuery } from "../../r4d";
 import { Empty, Kv, Pill } from "../primitives";
 import { ActionForm, Loaded, R4Page, useLoad, type R4Ctx } from "./r4-bits";

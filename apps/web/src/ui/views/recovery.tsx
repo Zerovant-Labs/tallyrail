@@ -118,7 +118,7 @@ export function RecoveryView() {
         <GuardedNotice guardResult={pageGuard} />
 
         <AlertBox title="Beneficiary recovery only" tone="warn">
-          Retry and Reclaim apply strictly to outbound Circle CCTP deposits with a funded OrbitraVault claim on{" "}
+          Retry and Reclaim apply strictly to outbound Circle CCTP deposits with a funded Tallyrail vault claim on{" "}
           <code>cctp-stellar-sepolia-usdc-v1</code>. A claim marked recoverable can be reclaimed at once; a still-funded claim opens {ORBITRA_VAULT_RECLAIM_TIMELOCK_SECONDS.toLocaleString("en-US")}s (24h) after the destination deposit. Direct OFT, ITS, and inbound routes have no destination escrow claim.
         </AlertBox>
 
@@ -130,7 +130,7 @@ export function RecoveryView() {
             </div>
             <div className="metric">{noClaims ? 0 : eligible.length}</div>
             <div className="metric-foot">
-              Funded OrbitraVault claims · effective claim{" "}
+              Funded Tallyrail vault claims · effective claim{" "}
               {noClaims ? "0" : effectiveClaim(eligible.flatMap((i) => i.recovery.claims).filter((c) => hasRemaining(c.remaining)), activeOrgId).toString()}
             </div>
           </Card>

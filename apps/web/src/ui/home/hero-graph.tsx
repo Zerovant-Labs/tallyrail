@@ -33,7 +33,7 @@ export function HeroGraph({ evidence }: HeroGraphProps) {
       "The Soroban policy binds the exact intent digest, reserves the budget, enforces caps and consumes a single-use nonce.",
     rail: `${r.trust}. Required evidence: ${r.proof}.`,
     destination: r.vault
-      ? "OrbitraVault verifies the ORB1 hook and checks the ReferenceDeposit outcome."
+      ? "Tallyrail vault verifies the ORB1 hook and checks the ReferenceDeposit outcome."
       : "Destination credit requires independently observed delivery and token balance delta.",
     recovery: r.vault
       ? "Only the funded net claim can be retried or reclaimed: at once after a capacity rejection, otherwise 24 hours after funding. Source transfer stays final."
@@ -163,7 +163,7 @@ export function HeroGraph({ evidence }: HeroGraphProps) {
           {node_(
             "destination",
             "checkcircle",
-            r.vault ? "OrbitraVault" : "Destination credit",
+            r.vault ? "Tallyrail vault" : "Destination credit",
             r.vault ? "Verified deposit" : "Observed balance",
             <EthMark />,
           )}

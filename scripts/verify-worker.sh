@@ -12,14 +12,14 @@ E03_CRATES=(orbitra-rail-cctp orbitra-soroban-cctp)
 E04_CRATES=(orbitra-rail-layerzero orbitra-soroban-layerzero)
 E05_CRATES=(orbitra-rail-axelar orbitra-soroban-axelar)
 E06_CRATES=(orbitra-rail-common orbitra-api orbitra-indexer)
-E07_CRATES=(orbitra-agent orbitra-sdk orbitra)
+E07_CRATES=(orbitra-agent tallyrail-sdk orbitra)
 
 E03_ROUTES=(cctp-stellar-sepolia-usdc-v1 cctp-sepolia-stellar-usdc-v1)
 E04_ROUTES=(oft-stellar-sepolia-orblz-v1)
 E05_ROUTES=(its-stellar-sepolia-orbax-v1)
 
-E07_NODE_PACKAGES=(@orbitra/generated-types @orbitra/sdk)
-E08_NODE_PACKAGES=(@orbitra/web)
+E07_NODE_PACKAGES=(@tallyrail/generated-types @tallyrail/sdk)
+E08_NODE_PACKAGES=(@tallyrail/web)
 
 usage() {
   echo "Usage: bash scripts/verify-worker.sh <E01|E02|E03|E04|E05|E06|E07|E08|ALL>" >&2
@@ -334,17 +334,17 @@ run_e06() {
 
 run_e07() {
   run_rust_suite "E07" "${E07_CRATES[@]}"
-  verify_node_pkg "@orbitra/generated-types" "packages/generated-types"
-  echo "== [E07] pnpm --filter @orbitra/sdk typecheck && test =="
-  pnpm --filter @orbitra/sdk typecheck
-  pnpm --filter @orbitra/sdk test
+  verify_node_pkg "@tallyrail/generated-types" "packages/generated-types"
+  echo "== [E07] pnpm --filter @tallyrail/sdk typecheck && test =="
+  pnpm --filter @tallyrail/sdk typecheck
+  pnpm --filter @tallyrail/sdk test
 }
 
 run_e08() {
-  echo "== [E08] pnpm --filter @orbitra/web typecheck && build && test =="
-  pnpm --filter @orbitra/web typecheck
-  pnpm --filter @orbitra/web build
-  pnpm --filter @orbitra/web test
+  echo "== [E08] pnpm --filter @tallyrail/web typecheck && build && test =="
+  pnpm --filter @tallyrail/web typecheck
+  pnpm --filter @tallyrail/web build
+  pnpm --filter @tallyrail/web test
   if [ "${ORBITRA_RUN_PLAYWRIGHT:-0}" = "1" ]; then
     echo "== [E08] Playwright suite (ORBITRA_RUN_PLAYWRIGHT=1) =="
     local pw_script
@@ -358,9 +358,9 @@ run_e08() {
       process.stdout.write(match || "");
     ')"
     if [ -n "$pw_script" ]; then
-      pnpm --filter @orbitra/web run "$pw_script"
+      pnpm --filter @tallyrail/web run "$pw_script"
     else
-      pnpm --filter @orbitra/web exec playwright test
+      pnpm --filter @tallyrail/web exec playwright test
     fi
   fi
 }

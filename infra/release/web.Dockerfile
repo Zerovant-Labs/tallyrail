@@ -7,5 +7,5 @@ ENV NEXT_PUBLIC_ORBITRA_MODE=$ORBITRA_MODE
 RUN corepack enable && chown node:node /app
 COPY --chown=node:node . .
 USER node
-RUN pnpm install --frozen-lockfile && pnpm --filter @orbitra/web build
-CMD ["pnpm", "--filter", "@orbitra/web", "start"]
+RUN pnpm install --frozen-lockfile && pnpm --filter @tallyrail/web build
+CMD ["pnpm", "--filter", "@tallyrail/web", "start"]

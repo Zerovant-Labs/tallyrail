@@ -66,7 +66,7 @@ function failClosedUnavailable(traceSuffix: string): Response {
     {
       code: "DEPENDENCY_UNAVAILABLE",
       message: "Backend API upstream is unavailable.",
-      nextStep: "Start orbitra-api and configure ORBITRA_API_UPSTREAM.",
+      nextStep: "Start the API and set its upstream address.",
       retryable: true,
       traceId: `web-proxy-${traceSuffix}`,
     },

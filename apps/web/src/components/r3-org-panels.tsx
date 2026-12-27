@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { components } from "@orbitra/generated-types";
+import type { components } from "@tallyrail/generated-types";
 import { saveLastOrgId, useTreasury } from "../client";
 import type { InvitationSummary, User } from "../session";
 import type { OrbitraWalletController } from "../wallet-controller";

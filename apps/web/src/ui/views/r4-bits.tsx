@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { OrbitraR3Client, type R3MutationOptions } from "@orbitra/sdk/r3";
+import { TallyrailR3Client, type R3MutationOptions } from "@tallyrail/sdk/r3";
 import { useTreasury } from "../../client";
 import { buildBody, factView, idempotencyKeys, r4Failure, type R4Failure, type R4Field } from "../../r4";
 import { AppFrame } from "../app-shell";
 import { AlertBox, Button, Card, CardHead, Empty, Field, Kv, Pill } from "../primitives";
 
-export type R4Ctx = { r3: () => OrbitraR3Client; treasuryId: string; role: string };
+export type R4Ctx = { r3: () => TallyrailR3Client; treasuryId: string; role: string };
 type Load<T> = { kind: "loading" } | { kind: "ready"; data: T } | { kind: "failed"; failure: R4Failure };
 
 /** Session-backed context, or null when signed out. No session means no data: there is no fixture fallback in any mode. */
@@ -16,7 +16,7 @@ function useR4Ctx(): R4Ctx | null {
   const treasuryId = state.activeTreasuryId;
   const r3 = useCallback(
     () =>
-      new OrbitraR3Client({
+      new TallyrailR3Client({
         baseUrl: window.location.origin,
         origin: window.location.origin,
         csrf: getSessionClient()?.getCsrfToken(),

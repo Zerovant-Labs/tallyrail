@@ -22,10 +22,10 @@ export const metadata: Metadata = {
   },
 };
 
-const QUICKSTART_TS = `import { Orbitra } from "@orbitra/sdk";
+const QUICKSTART_TS = `import { Tallyrail } from "@tallyrail/sdk";
 
-// Point ORBITRA_API_URL at a running orbitra-api instance (e.g. https://tallyrail.zerovant-labs.tech).
-const client = new Orbitra({ baseUrl: process.env.ORBITRA_API_URL });
+// Point ORBITRA_API_URL at a running Tallyrail API (e.g. https://tallyrail.zerovant-labs.tech).
+const client = new Tallyrail({ baseUrl: process.env.ORBITRA_API_URL });
 
 const capabilities = await client.capabilities();
 console.log(capabilities.routes.length, "routes returned");`;
@@ -70,7 +70,7 @@ export default function DevelopersPage() {
               <Pill tone="brand">API {API_VERSION}</Pill>
             </div>
             <p style={{ marginBottom: 14 }}>
-              Install <code>@orbitra/sdk</code> (TypeScript) or <code>orbitra-sdk</code> (Rust), generated from OpenAPI
+              Install <code>@tallyrail/sdk</code> (TypeScript) or <code>tallyrail-sdk</code> (Rust), generated from OpenAPI
               3.1.0. Standalone clients under <code>examples/</code> support <code>health</code>, <code>routes</code>,{" "}
               <code>quickstart</code> and <code>inspect</code>.
             </p>

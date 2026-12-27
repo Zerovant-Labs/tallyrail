@@ -11,7 +11,7 @@ Outbound Circle CCTP transfers with action `REFERENCE_DEPOSIT` fund a segregated
 
 1. Sending `20000000` Stellar USDC (`1990000` net after `10000` fee) fills the vault claim slot via `receiveCctp`.
 2. Calling `execute` attempts `ReferenceDeposit.deposit`. Because `1990000 > 1500000`, `ReferenceDeposit` reverts with `Orbitra(15)` (`Capacity`).
-3. `OrbitraVault` catches the error, resets allowance, keeps `1990000` in the slot, and marks the claim `RECOVERABLE`.
+3. Tallyrail vault catches the error, resets allowance, keeps `1990000` in the slot, and marks the claim `RECOVERABLE`.
 4. Only the named `beneficiary` can call `reclaim(digest)` to withdraw the exact `1990000` USDC once.
 
 ## Expected result

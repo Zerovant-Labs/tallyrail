@@ -11,7 +11,7 @@ Tallyrail runs locally in `ORBITRA_MODE=LOCAL` with isolated slot ports and offl
 
 ```bash
 pnpm install
-pnpm --filter @orbitra/web dev   # http://localhost:3000
+pnpm --filter @tallyrail/web dev   # http://localhost:3000
 bash scripts/doctor.sh E08
 bash scripts/verify-worker.sh E08
 ```

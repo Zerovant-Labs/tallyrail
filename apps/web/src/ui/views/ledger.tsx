@@ -53,7 +53,7 @@ export function LedgerView() {
       disabled={!reportGuard.allowed}
       onClick={async () => {
         const digest = await snapshotDigest(journal);
-        downloadJsonSnapshot("orbitra-ledger-report.json", { ...journal, digest }, () => setToast(TOAST_COPY.downloaded));
+        downloadJsonSnapshot("tallyrail-ledger-report.json", { ...journal, digest }, () => setToast(TOAST_COPY.downloaded));
       }}
     >
       <Icon name="download" size={15} /> Download report

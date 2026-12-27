@@ -1,6 +1,6 @@
 // Browser end-to-end run: scratch Postgres 17 + orbitra-api + production web build, all on 127.0.0.1.
 //
-//   ORBITRA_PLAYWRIGHT_CORE=/path/to/playwright-core pnpm --filter @orbitra/web test:e2e
+//   ORBITRA_PLAYWRIGHT_CORE=/path/to/playwright-core pnpm --filter @tallyrail/web test:e2e
 //
 // Optional: ORBITRA_AXE_CORE=/path/to/axe-core      accessibility rules
 //           ORBITRA_E2E_OUT=/path/outside/the/repo  results.json and screenshots

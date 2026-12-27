@@ -1,6 +1,6 @@
 # Public settlement receipt
 
-**Status: checked locally on 2026-12-25, not on the public site.** See [What was checked](#what-was-checked). The source of truth is [CONTRACT.md](../spec/fixtures/public-settlement/CONTRACT.md); the reference case is [recovered-rejection.json](../spec/fixtures/public-settlement/recovered-rejection.json).
+**Status: on the public site.** Checked locally on 2026-12-25. On 2026-12-27 [`GET https://tallyrail.zerovant-labs.tech/api/v1/public/settlements/d468fe5f…e4a9`](https://tallyrail.zerovant-labs.tech/api/v1/public/settlements/d468fe5fa5da2a665350b41d75d605b0fa50fa6f6c743e426c5d81300b17e4a9) answered `COMPLETE`, `LIVE`, deposited 1.00 USDC. See [What was checked](#what-was-checked). The source of truth is [CONTRACT.md](../spec/fixtures/public-settlement/CONTRACT.md); the reference case is [recovered-rejection.json](../spec/fixtures/public-settlement/recovered-rejection.json).
 
 Public testnet; unaudited; test assets only.
 
@@ -79,6 +79,6 @@ Later commits changed the endpoint (`ba53368`, `7f512ba`, `5775a88`); the live r
 - 1.5 USDC: `EXCEEDS`, Create intent disabled, a direct intent request got 422 `DEPOSIT_OVER_CAPACITY`, and no signature was requested.
 - 1 USDC: `FITS`, and the transfer (`6e78f4e4`) completed.
 
-Not checked: the public site, the receipt with the API in `TESTNET` mode, a live chain reorganization, live `PENDING`, `AMBIGUOUS` or `CONTRADICTORY` cases, a real wallet extension, and the preflight on a deployed instance.
+Not checked: on the public site anything beyond that one receipt read, a live chain reorganization, live `PENDING`, `AMBIGUOUS` or `CONTRADICTORY` cases, a real wallet extension, and the preflight on a deployed instance.
 
 See also: [Recovery](RECOVERY.md), [Limitations](LIMITATIONS.md).

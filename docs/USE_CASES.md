@@ -69,7 +69,7 @@ For future validation, invite treasury operators or Stellar developers to inspec
 ## 7. Embedded settlement via API and SDK
 
 - Problem: applications want settlement status and recovery without building bridge plumbing.
-- Workflow: use the REST API (`/api/v1`) through `@orbitra/sdk` (TypeScript) or `orbitra-sdk` (Rust): quote, create intent, evaluate, approve, prepare, submit, poll timeline, read receipt.
+- Workflow: use the REST API (`/api/v1`) through `@tallyrail/sdk` (TypeScript) or `tallyrail-sdk` (Rust): quote, create intent, evaluate, approve, prepare, submit, poll timeline, read receipt.
 - Controls: session auth, CSRF, idempotency, tenant isolation.
 - Outcome: typed access to the full intent lifecycle. See [INTEGRATION](INTEGRATION.md).
-- Boundary: `@orbitra/sdk` is private and unpublished; clients are in the monorepo. Signing is done by the user's wallet, not by the SDK.
+- Boundary: `@tallyrail/sdk` is private and unpublished; clients are in the monorepo. Signing is done by the user's wallet, not by the SDK.

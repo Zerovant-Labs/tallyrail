@@ -26,7 +26,7 @@ const STAGES: [string, string, string][] = [
   [
     "Authorize",
     "shield",
-    "An operator or bounded agent requests a deterministic quote and creates an intent binding the policy hash, route, gross amount, minimum net receipt, fee ceiling and deadline. Distinct admins sign the ORBITRA/APPROVE/1 digest before any reservation or debit is permitted.",
+    "An operator or bounded agent requests a deterministic quote and creates an intent binding the policy hash, route, gross amount, minimum net receipt, fee ceiling and deadline. Distinct admins sign a domain-separated approval digest before any reservation or debit is permitted.",
   ],
   [
     "Send",
@@ -41,7 +41,7 @@ const STAGES: [string, string, string][] = [
   [
     "Deposit",
     "layers",
-    "On outbound CCTP REFERENCE_DEPOSIT intents, OrbitraVault.receiveCctp verifies the 92-byte ORB1 hook and credits the claim slot. Calling execute invokes ReferenceDeposit.deposit (COMPLETED on success, ACTION_FAILED if rejected). Direct credit routes finish on verified delivery.",
+    "On outbound CCTP REFERENCE_DEPOSIT intents, the vault's receiveCctp verifies the 92-byte ORB1 hook and credits the claim slot. Calling execute invokes ReferenceDeposit.deposit (COMPLETED on success, ACTION_FAILED if rejected). Direct credit routes finish on verified delivery.",
   ],
   [
     "Resolve",

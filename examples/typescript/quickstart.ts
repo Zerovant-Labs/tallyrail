@@ -1,4 +1,4 @@
-import { Orbitra, OrbitraError, getResponseStatus, pollIntent } from "../../packages/sdk/src/index.ts";
+import { Tallyrail, TallyrailError, getResponseStatus, pollIntent } from "../../packages/sdk/src/index.ts";
 
 const UUID_ORG = "00000000-0000-4000-8000-000000000001";
 const UUID_TREASURY = "00000000-0000-4000-8000-000000000001";
@@ -24,7 +24,7 @@ function jsonResponse(status: number, body: unknown): Response {
   });
 }
 
-function createLocalClient(initialPollStep: number, targetIntentId: string): Orbitra {
+function createLocalClient(initialPollStep: number, targetIntentId: string): Tallyrail {
   let pollStep = initialPollStep;
 
   const fixtureFetch: typeof globalThis.fetch = async (input, init) => {
@@ -181,7 +181,7 @@ function createLocalClient(initialPollStep: number, targetIntentId: string): Orb
     });
   };
 
-  return new Orbitra({
+  return new Tallyrail({
     baseUrl: "http://127.0.0.1:8080",
     csrf: CSRF_TOKEN,
     fetch: fixtureFetch,
@@ -191,7 +191,7 @@ function createLocalClient(initialPollStep: number, targetIntentId: string): Orb
 function createResolvedClient(
   initialPollStep: number,
   targetIntentId: string,
-): { client: Orbitra; isLive: boolean; baseUrl: string } {
+): { client: Tallyrail; isLive: boolean; baseUrl: string } {
   const apiUrl = process.env.ORBITRA_API_URL?.trim();
   if (apiUrl) {
     const cookie = process.env.ORBITRA_SESSION_COOKIE?.trim();
@@ -204,7 +204,7 @@ function createResolvedClient(
       return globalThis.fetch(input, { ...init, headers });
     };
     return {
-      client: new Orbitra({
+      client: new Tallyrail({
         baseUrl: apiUrl,
         csrf,
         fetch: customFetch,
@@ -382,7 +382,7 @@ async function runQuickstart(proposed = false): Promise<void> {
     receipt.beneficiary.toLowerCase() === targetBeneficiary.toLowerCase() &&
     (!quote || (BigInt(receipt.actual) >= BigInt(quote.minimum) && BigInt(receipt.fee) <= BigInt(quote.feeCap)));
   if (!verified) {
-    throw new OrbitraError(409, {
+    throw new TallyrailError(409, {
       code: "STATE_CONFLICT",
       message: `Receipt does not verify; intent is ${snapshot.intent.status}.`,
       nextStep: `Run inspect ${intent.id} before retrying.`,
@@ -448,7 +448,7 @@ try {
   }
 } catch (error) {
   // Typed failure: branch on `code` and `retryable`, never on the message text.
-  if (!(error instanceof OrbitraError)) throw error;
+  if (!(error instanceof TallyrailError)) throw error;
   const { code, message, retryable, nextStep } = error;
   console.error(JSON.stringify({ code, message, retryable, nextStep }));
   process.exitCode = 1;

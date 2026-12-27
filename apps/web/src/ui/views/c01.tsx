@@ -1,6 +1,6 @@
 "use client";
 
-import type { Qualifications } from "@orbitra/sdk/r3";
+import type { Qualifications } from "@tallyrail/sdk/r3";
 import { Kv, Pill } from "../primitives";
 import { Loaded, R4Page, useLoad, type R4Ctx } from "./r4-bits";
 

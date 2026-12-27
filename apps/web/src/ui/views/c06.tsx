@@ -1,6 +1,6 @@
 "use client";
 
-import type { ForecastBacktest, ForecastRecorded } from "@orbitra/sdk/r3";
+import type { ForecastBacktest, ForecastRecorded } from "@tallyrail/sdk/r3";
 import { forecastRows } from "../../c356";
 import { Empty, Kv, Pill } from "../primitives";
 import { AlertBox } from "./transfer-bits";

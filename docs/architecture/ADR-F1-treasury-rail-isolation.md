@@ -48,8 +48,8 @@ Deploying `T1` and `T2` against shared `r3_default_rails` or a single `orbitraVa
    - The adapter compares `treasury == stored_treasury` against `CBLCHDITM32KKPBKKKJ226VYNT5UW6X7IHNGYDVWF4FNED42TURGE4AZ` and `intent.epoch == cfg.epoch`, failing with `Error::Auth` / `Error::State`.
 2. **Pointing `T2` at `T1`'s rail adapters or Sepolia contracts:**
    - Calling `R_cctp(T1).burn(T2, intent)` fails `T2 == T1` (`Error::Auth`), `T1.require_auth()`, and `epoch_2 == epoch_1` (`Error::State`).
-   - Calling `OrbitraTestOFT(T1).setPeer(bytes32(R_lz(T2)))` reverts with `PeerAlreadySet()`.
-   - `OrbitraVault(T1)` rejects settlements whose `sourceTreasury` differs from its immutable `sourceTreasury`.
+   - Calling `Tallyrail test OFT(T1).setPeer(bytes32(R_lz(T2)))` reverts with `PeerAlreadySet()`.
+   - `Tallyrail vault(T1)` rejects settlements whose `sourceTreasury` differs from its immutable `sourceTreasury`.
 
 **Conclusion:** Rail adapters and EVM endpoints MUST NOT be shared across `T1`, `T2`, or R2.1.
 
@@ -61,12 +61,12 @@ Without altering existing Soroban or Solidity contract ABIs:
 
 ### Option A (Primary): Full 1:1 Isolated Stack for Both `T1` and `T2`
 - **R2.1 (`config/testnet.r2.1.manifest.json`, `evidence/lead/`):** Frozen, never mutated.
-- **R3 Treasury `T1`:** Dedicated `TreasuryPolicy(T1)` + `rail-cctp(T1)` + `rail-layerzero(T1)` + `rail-axelar(T1)` + `OrbitraVault(T1)` + `OrbitraTestOFT(T1)`.
-- **R3 Treasury `T2`:** Dedicated `TreasuryPolicy(T2)` (`epoch_2 != epoch_1`, distinct `admins_2`, `operators_2`) + `rail-cctp(T2)` + `rail-layerzero(T2)` + `rail-axelar(T2)` + `OrbitraVault(T2)` + `OrbitraTestOFT(T2)`.
+- **R3 Treasury `T1`:** Dedicated `TreasuryPolicy(T1)` + `rail-cctp(T1)` + `rail-layerzero(T1)` + `rail-axelar(T1)` + `Tallyrail vault(T1)` + `Tallyrail test OFT(T1)`.
+- **R3 Treasury `T2`:** Dedicated `TreasuryPolicy(T2)` (`epoch_2 != epoch_1`, distinct `admins_2`, `operators_2`) + `rail-cctp(T2)` + `rail-layerzero(T2)` + `rail-axelar(T2)` + `Tallyrail vault(T2)` + `Tallyrail test OFT(T2)`.
 
 ### Option B (Minimal Fallback): Asymmetric Capability-Gated Isolation
 - **`T1`:** Full 3-rail isolated stack.
-- **`T2`:** Isolated `TreasuryPolicy(T2)` + only the isolated Soroban rail(s) backed by dedicated Sepolia contracts for `T2` (e.g., `rail-cctp(T2)` + `OrbitraVault(T2)`). Unprovisioned rails are omitted from `TreasuryPolicy(T2)` allowlisted `rails`, marked `enabled: false, contract_id: null` in `config/testnet.r3.manifest.json`, and rejected by the backend instead of aliasing `T1` or R2.1.
+- **`T2`:** Isolated `TreasuryPolicy(T2)` + only the isolated Soroban rail(s) backed by dedicated Sepolia contracts for `T2` (e.g., `rail-cctp(T2)` + `Tallyrail vault(T2)`). Unprovisioned rails are omitted from `TreasuryPolicy(T2)` allowlisted `rails`, marked `enabled: false, contract_id: null` in `config/testnet.r3.manifest.json`, and rejected by the backend instead of aliasing `T1` or R2.1.
 
 ---
 
@@ -75,7 +75,7 @@ Without altering existing Soroban or Solidity contract ABIs:
 Soroban `CreateContractV2` derives contract IDs deterministically from `(network_passphrase, deployer_address, salt)` before any contract initialization runs:
 
 1. **Phase 1 (Offline/Read-Only ID Precomputation):** Choose unique 32-byte salts for `T_i` and its rail adapters; run `scripts/testnet/deploy-r3-treasury.sh --precompute-only` (computes deterministic `C...` IDs cleanly via `stellar contract id`).
-2. **Phase 2 (Sepolia Deployment):** Deploy `OrbitraVault(T_i)` with `sourceTreasury_ = bytes32(T_i)` and `OrbitraTestOFT(T_i)`, invoking `setPeer(bytes32(R_lz_i))`.
+2. **Phase 2 (Sepolia Deployment):** Deploy `Tallyrail vault(T_i)` with `sourceTreasury_ = bytes32(T_i)` and `Tallyrail test OFT(T_i)`, invoking `setPeer(bytes32(R_lz_i))`.
 3. **Phase 3 (Soroban Rail + Policy Deployment):** Upload WASMs once (`treasury_policy`, `rail_cctp`, `rail_layerzero`, `rail_axelar`), deploy each enabled rail adapter bound to `PREDICTED_POLICY_ID` and `epoch_i`, then deploy `TreasuryPolicy(T_i)` with the isolated rails list and assert the deployed address matches `PREDICTED_POLICY_ID`.
 
 ---

@@ -314,7 +314,7 @@ td .small{display:block;white-space:normal}
 .footer a:not(.brand):hover{color:var(--text);transform:translateX(3px)}
 .footer .bottomline a{display:inline;margin:0}
 .footer p{font-size:13px;margin-top:16px;max-width:270px}
-.footer-wordmark{--gr:150px;--gx:50%;--gy:58%;--lit:#d4d4d8;--lit2:#aaaab1;--lit3:#b5b5bb;position:relative;z-index:0;font-family:var(--orb-font-sans);font-weight:600;font-size:clamp(90px,21vw,300px);letter-spacing:-.07em;line-height:.8;text-align:center;margin:10px 0 -8px;background:radial-gradient(var(--gr) circle at var(--gx) var(--gy),var(--lit),var(--lit2) 35%,var(--lit3) 55%,transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--text) 14%,transparent),transparent 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none;white-space:nowrap}
+.footer-wordmark{--gr:150px;--gx:50%;--gy:58%;--lit:#d4d4d8;--lit2:#aaaab1;--lit3:#b5b5bb;position:relative;z-index:0;font-family:var(--orb-font-sans);font-weight:600;font-size:clamp(72px,17vw,260px);letter-spacing:-.07em;line-height:.8;text-align:center;margin:10px 0 -8px;background:radial-gradient(var(--gr) circle at var(--gx) var(--gy),var(--lit),var(--lit2) 35%,var(--lit3) 55%,transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--text) 14%,transparent),transparent 85%);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none;white-space:nowrap}
 .footer-wordmark .c{display:inline-block;background:inherit;-webkit-background-clip:text;background-clip:text}
 .bottomline{position:relative;z-index:1;border-top:1px solid var(--line);padding-top:18px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
 .bottomline .flex a{color:var(--muted)}

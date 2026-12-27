@@ -21,7 +21,7 @@ export const HISTORICAL_PROOFS = [
     title: "Rejected deposit, then reclaim",
     observedAt: "2026-12-18T17:00:30Z",
     commit: "563cc69461721fc04ed391f0e806f5b3ff4a2f8f",
-    limitations: "Recovery reclaim applies strictly to outbound CCTP REFERENCE_DEPOSIT via OrbitraVault after timelock eligibility.",
+    limitations: "Recovery reclaim applies strictly to outbound CCTP REFERENCE_DEPOSIT via Tallyrail vault after timelock eligibility.",
     txs: [
       { step: "Stellar dispatch (over cap)", hash: "dc643296105aa60e0fb1129ad0de583f4b6269321b0344a2a5ec30bbd48391d7" },
       { step: "Sepolia vault receipt", hash: "0xabd36f187cd0aff433754566d6e88c3262ea871a9536f9ffef0013596aaec6cf" },

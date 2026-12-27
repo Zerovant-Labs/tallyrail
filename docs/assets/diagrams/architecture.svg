@@ -99,11 +99,11 @@
 <text x="768" y="698" class="acct sans" font-size="13" font-weight="700" text-anchor="end" letter-spacing="1">AUTHORITATIVE</text>
 <rect x="24" y="708" width="232" height="56" rx="12" class="surface line" stroke-width="1.5"/>
 <path d="M25 722 V750" class="acc" stroke-width="4" stroke-linecap="round" fill="none"/>
-<text x="40" y="732.0" class="t sans" font-size="16" font-weight="600">OrbitraVault</text>
+<text x="40" y="732.0" class="t sans" font-size="16" font-weight="600">Tallyrail vault</text>
 <text x="40" y="753.0" class="m sans" font-size="14">claim, ReferenceDeposit</text>
 <rect x="284" y="708" width="232" height="56" rx="12" class="surface line" stroke-width="1.5"/>
 <path d="M285 722 V750" class="acc" stroke-width="4" stroke-linecap="round" fill="none"/>
-<text x="300" y="732.0" class="t sans" font-size="16" font-weight="600">OrbitraTestOFT</text>
+<text x="300" y="732.0" class="t sans" font-size="16" font-weight="600">Tallyrail test OFT</text>
 <text x="300" y="753.0" class="m sans" font-size="14">ORBLZ test token</text>
 <rect x="544" y="708" width="232" height="56" rx="12" class="surface line" stroke-width="1.5"/>
 <path d="M545 722 V750" class="acc" stroke-width="4" stroke-linecap="round" fill="none"/>

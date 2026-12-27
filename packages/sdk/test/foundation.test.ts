@@ -6,9 +6,9 @@ import {
   DEFAULT_TERMINAL_STATUSES,
   IdempotencyGuard,
   IntentPoller,
-  Orbitra,
-  OrbitraError,
-  OrbitraUnavailableError,
+  Tallyrail,
+  TallyrailError,
+  TallyrailUnavailableError,
   POLL_BACKOFF_AFTER_MS,
   POLL_FAST_INTERVAL_MS,
   POLL_MAX_DURATION_MS,
@@ -18,7 +18,7 @@ import {
 } from "../src/index.ts";
 
 test("foundation SDK fails closed", async () => {
-  await assert.rejects(new Orbitra().capabilities(), OrbitraUnavailableError);
+  await assert.rejects(new Tallyrail().capabilities(), TallyrailUnavailableError);
 });
 
 function jsonResp(status: number, body: unknown): Response {
@@ -42,8 +42,8 @@ function makeFakeClock() {
   };
 }
 
-function makePollMockClient(getStatus: () => string): Orbitra {
-  return new Orbitra({
+function makePollMockClient(getStatus: () => string): Tallyrail {
+  return new Tallyrail({
     baseUrl: "http://127.0.0.1:18087",
     fetch: async (input) => {
       const url = new URL(typeof input === "string" ? input : input.toString());
@@ -107,7 +107,7 @@ test("IdempotencyGuard replays cache and throws 409 IDEMPOTENCY_MISMATCH", async
   await assert.rejects(
     () => guard.execute("submit", key, { amount: "250" }, async () => ({ run: ++runs })),
     (err: unknown) => {
-      assert.ok(err instanceof OrbitraError);
+      assert.ok(err instanceof TallyrailError);
       assert.equal(err.status, 409);
       assert.equal(err.code, "IDEMPOTENCY_MISMATCH");
       return true;
@@ -199,7 +199,7 @@ test("incident methods match spec fixtures, send mutation headers and map errors
   let op = "";
   let query = "";
   let fail: { status: number; code: string } | undefined;
-  const client = new Orbitra({
+  const client = new Tallyrail({
     baseUrl: "http://127.0.0.1:18087",
     sleep: async () => {},
     fetch: async (input, init) => {
@@ -232,9 +232,9 @@ test("incident methods match spec fixtures, send mutation headers and map errors
     fail = { status: 409, code: "STATE_CONFLICT" };
     await assert.rejects(
       call,
-      (e: unknown) => e instanceof OrbitraError && e.status === 409 && e.code === "STATE_CONFLICT" && e.traceId === id,
+      (e: unknown) => e instanceof TallyrailError && e.status === 409 && e.code === "STATE_CONFLICT" && e.traceId === id,
     );
     fail = { status: 503, code: "DEPENDENCY_UNAVAILABLE" };
-    await assert.rejects(call, OrbitraUnavailableError);
+    await assert.rejects(call, TallyrailUnavailableError);
   }
 });

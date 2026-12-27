@@ -1,6 +1,6 @@
 "use client";
 
-import type { FundingEvaluation, FundingPool, Replenishment } from "@orbitra/sdk/r3";
+import type { FundingEvaluation, FundingPool, Replenishment } from "@tallyrail/sdk/r3";
 import { FUNDING_DECISIONS, replenishmentView } from "../../c356";
 import { Kv } from "../primitives";
 import { AlertBox } from "./transfer-bits";

@@ -71,7 +71,7 @@ export function ProblemFlow({
       className="orb-v-flow"
       data-play={seen ? "on" : "off"}
       role="img"
-      aria-label={`Source sends ${fmt(gross, 7)} USDC. After the provider fee of ${fmt(fee, 6)} the deposit exceeds its capacity of 1.500000 and reverts. ${fmt(claim, 6)} stays locked in OrbitraVault.`}
+      aria-label={`Source sends ${fmt(gross, 7)} USDC. After the provider fee of ${fmt(fee, 6)} the deposit exceeds its capacity of 1.500000 and reverts. ${fmt(claim, 6)} stays locked in Tallyrail vault.`}
     >
       <div className="orb-v-flow-track" aria-hidden="true">
         <span className="orb-v-line" />
@@ -98,7 +98,7 @@ export function ProblemFlow({
           </span>
         </div>
         <div className="orb-v-node orb-v-node-keep">
-          <small>OrbitraVault</small>
+          <small>Tallyrail vault</small>
           <b>{fmt(claim, 6)}</b>
           <span className="orb-v-tag orb-v-tag-warn">
             <IconLock /> Kept 24h
@@ -113,9 +113,9 @@ export function ProblemFlow({
 
 const STEPS = [
   { n: "01", t: "Cap", code: "per-tx / daily / lifetime", d: "An immutable Soroban policy sets per-intent, daily and lifetime caps." },
-  { n: "02", t: "Digest", code: "ORBITRA/INTENT/1", d: "An authorized person approves the exact SHA-256 intent digest in their wallet." },
+  { n: "02", t: "Digest", code: "SHA-256 intent", d: "An authorized person approves the exact SHA-256 intent digest in their wallet." },
   { n: "03", t: "Arrive", code: "finality / delivery / delta", d: "Source finality, provider delivery and destination token delta are confirmed separately." },
-  { n: "04", t: "Verify", code: "deposit or vault claim", d: "ReferenceDeposit executes, or the net claim stays in OrbitraVault." },
+  { n: "04", t: "Verify", code: "deposit or vault claim", d: "ReferenceDeposit executes, or the net claim stays in Tallyrail vault." },
 ] as const;
 
 export function ProcessTrack() {

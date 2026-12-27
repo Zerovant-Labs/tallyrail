@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { OrbitraR3Client } from "../src/r3.ts";
+import { TallyrailR3Client } from "../src/r3.ts";
 
 // operationId -> verb and path template, read line by line from the spec.
 function operations() {
@@ -24,7 +24,7 @@ test("every Rust service operation exists in the TypeScript client with the spec
   assert.ok(ids.length >= 100);
   const ops = operations();
   const seen: { verb: string; path: string }[] = [];
-  const client = new OrbitraR3Client({
+  const client = new TallyrailR3Client({
     baseUrl: "http://127.0.0.1:8087",
     csrf: `0x${"0".repeat(63)}3`,
     fetch: async (input, init) => {

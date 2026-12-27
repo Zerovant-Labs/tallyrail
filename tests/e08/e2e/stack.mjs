@@ -84,7 +84,7 @@ export function buildAll() {
     CARGO_PROFILE_DEV_DEBUG: "0",
     CARGO_INCREMENTAL: "0",
   });
-  run("pnpm", ["--filter", "@orbitra/web", "build"], BUILD_ENV);
+  run("pnpm", ["--filter", "@tallyrail/web", "build"], BUILD_ENV);
 }
 
 export async function startStack() {

@@ -23,7 +23,7 @@ const RAILS = [
   "Soroban policy",
   "Ethereum Sepolia",
   "Stellar Testnet",
-  "OrbitraVault",
+  "Tallyrail vault",
   "Exact-digest approval",
   "PostgreSQL reconciliation",
 ];

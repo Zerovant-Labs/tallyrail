@@ -16,7 +16,7 @@ Terms as used in the Tallyrail docs and `spec/`. Canonical definitions live in [
 
 **CCTP domain.** Circle's chain identifier: Stellar is `27`, Ethereum Sepolia is `0`. Not an EVM chain ID.
 
-**Claim.** The segregated record in `OrbitraVault` created when CCTP funds arrive, keyed by intent digest. States include funded, recoverable, spent and reclaimed.
+**Claim.** The segregated record in Tallyrail vault created when CCTP funds arrive, keyed by intent digest. States include funded, recoverable, spent and reclaimed.
 
 **Daily cap.** Policy limit on `used + held` for the policy asset per UTC day.
 

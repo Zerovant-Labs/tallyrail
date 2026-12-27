@@ -44,10 +44,10 @@
 <text class="t sans" x="540" y="155" font-size="17" font-weight="600">ReferenceDeposit</text>
 <text class="m sans" x="540" y="177" font-size="14">reference action target</text>
 <rect class="surface box acc" x="524" y="224" width="244" height="64" rx="12" fill-opacity="1"/>
-<text class="t sans" x="540" y="251" font-size="17" font-weight="600">OrbitraVault</text>
+<text class="t sans" x="540" y="251" font-size="17" font-weight="600">Tallyrail vault</text>
 <text class="m sans" x="540" y="273" font-size="14">claim, retry, reclaim</text>
 <rect class="surface box line" x="524" y="408" width="244" height="64" rx="12" fill-opacity="1"/>
-<text class="t sans" x="540" y="435" font-size="17" font-weight="600">OrbitraTestOFT</text>
+<text class="t sans" x="540" y="435" font-size="17" font-weight="600">Tallyrail test OFT</text>
 <text class="m sans" x="540" y="457" font-size="14">mints ORBLZ (6 decimals)</text>
 <rect class="surface box line" x="524" y="504" width="244" height="64" rx="12" fill-opacity="1"/>
 <text class="t sans" x="540" y="531" font-size="16" font-weight="600">ORBAX InterchainToken</text>

@@ -1,6 +1,6 @@
 "use client";
 
-import { reserveSigningHash } from "@orbitra/sdk";
+import { reserveSigningHash } from "@tallyrail/sdk";
 import {
   createContext,
   createElement,
@@ -12,7 +12,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { components } from "@orbitra/generated-types";
+import type { components } from "@tallyrail/generated-types";
 import { failureText } from "./toast.ts";
 import {
   rememberQuote,
@@ -678,7 +678,7 @@ export const ROUTE_METADATA: Record<RouteId, RoutePrecisionMeta> = {
     requiresSepoliaErc20Approve: true,
     supportsVaultRecovery: false,
     recoveryUnsupportedReason:
-      "Inbound CCTP (Sepolia -> Stellar) mints directly on Stellar without OrbitraVault escrow. Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.",
+      "Inbound CCTP (Sepolia -> Stellar) mints directly on Stellar without Tallyrail vault escrow. Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.",
   },
   "oft-stellar-sepolia-orblz-v1": {
     route: "oft-stellar-sepolia-orblz-v1",
@@ -692,7 +692,7 @@ export const ROUTE_METADATA: Record<RouteId, RoutePrecisionMeta> = {
     requiresSepoliaErc20Approve: false,
     supportsVaultRecovery: false,
     recoveryUnsupportedReason:
-      "LayerZero OFT (ORBLZ) settles directly on Sepolia without OrbitraVault escrow. Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.",
+      "LayerZero OFT (ORBLZ) settles directly on Sepolia without Tallyrail vault escrow. Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.",
   },
   "its-stellar-sepolia-orbax-v1": {
     route: "its-stellar-sepolia-orbax-v1",
@@ -706,7 +706,7 @@ export const ROUTE_METADATA: Record<RouteId, RoutePrecisionMeta> = {
     requiresSepoliaErc20Approve: false,
     supportsVaultRecovery: false,
     recoveryUnsupportedReason:
-      "Axelar ITS (ORBAX, 6->6 decimals) settles directly on Sepolia without OrbitraVault escrow. Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.",
+      "Axelar ITS (ORBAX, 6->6 decimals) settles directly on Sepolia without Tallyrail vault escrow. Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.",
   },
 };
 
@@ -727,7 +727,7 @@ export function getRouteRecoveryUnsupportedReason(route?: RouteId | string | nul
   if (route && route in ROUTE_METADATA) {
     return ROUTE_METADATA[route as RouteId].recoveryUnsupportedReason ?? "";
   }
-  return "OrbitraVault Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.";
+  return "Tallyrail vault Retry and Reclaim are supported only on cctp-stellar-sepolia-usdc-v1.";
 }
 
 export function resolveAssetDisplay(
@@ -1137,7 +1137,7 @@ export function createInitialWorkspaceState(): WorkspaceState {
       claimRemaining: "1990000",
       beneficiary: FIXTURE_IDS.sepoliaBeneficiary,
       action: "REFERENCE_DEPOSIT",
-      summary: "Fixture recoverable: 2.0000000 USDC exceeded 1.500000 deposit cap; 1.990000 USDC held in OrbitraVault.",
+      summary: "Fixture recoverable: 2.0000000 USDC exceeded 1.500000 deposit cap; 1.990000 USDC held in Tallyrail vault.",
       timeline: [
         makeTransition(intentRecoverableId, "proposal", "NONE", "DRAFT", "MEMBER", "orbitra.proposal.draft.v1", 1),
         makeTransition(intentRecoverableId, "proposal", "DRAFT", "AWAITING_APPROVAL", "ENGINE", "orbitra.proposal.evaluated.v1", 2),
@@ -1176,7 +1176,7 @@ export function createInitialWorkspaceState(): WorkspaceState {
         ],
         mayRetry: true,
         mayReclaim: true,
-        reason: "The reference application rejected this deposit. Full net claim 1990000 remains in OrbitraVault.",
+        reason: "The reference application rejected this deposit. Full net claim 1990000 remains in Tallyrail vault.",
       },
     },
     {
@@ -4905,7 +4905,7 @@ export const invoiceService = {
   upload: async (c: OrbitraSessionClient, tid: string, bytes: Uint8Array, key = newKey()): Promise<AttachmentFile> => {
     const csrf = c.getCsrfToken();
     if (!csrf) {
-      throw new SessionError(401, { code: "SESSION_REQUIRED", message: "Missing X-Orbitra-CSRF token for session mutation.", nextStep: "Connect your wallet and verify authentication.", retryable: false, traceId: "00000000-0000-4000-8000-000000000000" });
+      throw new SessionError(401, { code: "SESSION_REQUIRED", message: "Missing CSRF token for session mutation.", nextStep: "Connect your wallet and verify authentication.", retryable: false, traceId: "00000000-0000-4000-8000-000000000000" });
     }
     const path = `${treasuryBase(tid)}/attachments`;
     OrbitraSessionClient.assertScopedPath(path);

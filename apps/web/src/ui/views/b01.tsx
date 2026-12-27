@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { GovernanceProposal } from "@orbitra/sdk/r3";
+import type { GovernanceProposal } from "@tallyrail/sdk/r3";
 import { useTreasury } from "../../client";
 import { submitSignedXdr } from "../../submit-xdr";
 import { AlertBox, Button, Empty, Kv, Pill } from "../primitives";

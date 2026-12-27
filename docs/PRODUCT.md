@@ -31,8 +31,8 @@ Illustrative customer types (no committed customers are claimed): DAOs, fintech 
 | Policy activation, versioning, revoke, pause | Yes (`treasury-policy`) | Yes | Yes | Yes | L01, L05 |
 | Agent grants (delegate/remove) | Yes | Yes | Yes (agents page) | Yes | Covered in policy tests |
 | Exact-intent approvals and reservations | Yes | Yes | Yes | Yes | L03, L04 |
-| Outbound CCTP V2 USDC with destination action | Yes (rail + `OrbitraVault`) | Yes | Yes | Yes | L03 |
-| Destination retry and reclaim | Yes (`OrbitraVault`) | Yes | Yes (recovery page) | Yes | L04 |
+| Outbound CCTP V2 USDC with destination action | Yes (rail + Tallyrail vault) | Yes | Yes | Yes | L03 |
+| Destination retry and reclaim | Yes (Tallyrail vault) | Yes | Yes (recovery page) | Yes | L04 |
 | Inbound CCTP V2 USDC funding (assisted) | Yes | Yes | Yes | Yes | L02 |
 | Outbound LayerZero OFT V2 (ORBLZ) | Yes | Yes | Yes | Yes | L06 |
 | Outbound Axelar ITS (ORBAX) | Yes | Yes | Yes | Yes | L07 |

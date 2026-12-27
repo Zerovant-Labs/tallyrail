@@ -1,6 +1,6 @@
 "use client";
 
-import { Orbitra, OrbitraUnavailableError } from "@orbitra/sdk";
+import { Tallyrail, TallyrailUnavailableError } from "@tallyrail/sdk";
 import { SkeletonRows } from "../skeleton";
 import { useCallback, useEffect, useState } from "react";
 import { CCTP_VERIFIED_NOTE } from "../../cctp-proof";
@@ -55,12 +55,12 @@ export function StatusConsole({
     status: "UNKNOWN",
     detail: isTestnet
       ? "Querying PostgreSQL 17 and indexer readiness."
-      : "Indexer checkpoints unavailable in ORBITRA_MODE=LOCAL.",
+      : "Indexer checkpoints unavailable in LOCAL mode.",
     checkedAt: null,
   });
   const [sdkNotice, setSdkNotice] = useState(
     isTestnet
-      ? "Probing @orbitra/sdk capabilities endpoint."
+      ? "Probing @tallyrail/sdk capabilities endpoint."
       : "Foundation SDK client returns DEPENDENCY_UNAVAILABLE in local mode.",
   );
   const [routesObserved, setRoutesObserved] = useState(false);
@@ -73,14 +73,14 @@ export function StatusConsole({
 
     try {
       const base = isTestnet && typeof window !== "undefined" ? window.location.origin : undefined;
-      const sdk = new Orbitra(base ? { baseUrl: base } : undefined);
+      const sdk = new Tallyrail(base ? { baseUrl: base } : undefined);
       const cap = (await sdk.capabilities()) as { mode?: string; version?: string; spec?: string };
       if (cap?.spec) setSpecDigest(cap.spec);
       setSdkNotice(`SDK capabilities endpoint responded (${cap?.mode ?? "LOCAL"} v${cap?.version ?? "1.0.0"}).`);
     } catch (err) {
       setSpecDigest(null);
       setSdkNotice(
-        err instanceof OrbitraUnavailableError
+        err instanceof TallyrailUnavailableError
           ? `${err.code}: ${err.message}`
           : "SDK capabilities check returned unavailable.",
       );
@@ -241,7 +241,7 @@ export function StatusConsole({
         </h3>
         <p className="small">
           {!isTestnet
-            ? "Live testnet proof is only published in TESTNET mode. Start orbitra-api with ORBITRA_MODE=TESTNET and a verified manifest to view live route status."
+            ? "Live testnet proof is only published in TESTNET mode. Start the API in TESTNET mode with a verified manifest to view live route status."
             : confirmed
               ? "API, readiness and route probes answered OK when this page last checked."
               : "Current route health is not confirmed. L01-L08 are historical testnet transfers, not a live health signal."}

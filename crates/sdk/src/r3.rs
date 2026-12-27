@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use crate::json::{self, Value};
 use crate::{
     validate_path_segment, Client, HttpMethod, HttpRequest, HttpResponse, MutationHeaders,
-    OrbitraError, Response, Transport,
+    Response, TallyrailError, Transport,
 };
 use orbitra_rail_common::{
     Challenge, Identity, NetworkId, Phase, Prepared, Role, TreasuryGrantRole, TreasuryMember,
@@ -120,7 +120,7 @@ fn role_to_str(role: &Role) -> &'static str {
     }
 }
 
-fn str_to_role(s: &str) -> Result<Role, OrbitraError> {
+fn str_to_role(s: &str) -> Result<Role, TallyrailError> {
     match s {
         "PUBLIC" => Ok(Role::Public),
         "ADMIN" => Ok(Role::Admin),
@@ -128,7 +128,7 @@ fn str_to_role(s: &str) -> Result<Role, OrbitraError> {
         "AUDITOR" => Ok(Role::Auditor),
         "DEVELOPER" => Ok(Role::Developer),
         "AGENT" => Ok(Role::Agent),
-        _ => Err(OrbitraError::invalid_request("Unknown Role value.")),
+        _ => Err(TallyrailError::invalid_request("Unknown Role value.")),
     }
 }
 
@@ -139,15 +139,15 @@ fn network_to_str(net: &NetworkId) -> &'static str {
     }
 }
 
-fn str_to_network(s: &str) -> Result<NetworkId, OrbitraError> {
+fn str_to_network(s: &str) -> Result<NetworkId, TallyrailError> {
     match s {
         "stellar:testnet" => Ok(NetworkId::StellarTestnet),
         "eip155:11155111" => Ok(NetworkId::Eip15511155111),
-        _ => Err(OrbitraError::invalid_request("Unknown NetworkId value.")),
+        _ => Err(TallyrailError::invalid_request("Unknown NetworkId value.")),
     }
 }
 
-fn str_to_phase(s: &str) -> Result<Phase, OrbitraError> {
+fn str_to_phase(s: &str) -> Result<Phase, TallyrailError> {
     match s {
         "ACTIVATE" => Ok(Phase::Activate),
         "REVOKE" => Ok(Phase::Revoke),
@@ -164,48 +164,48 @@ fn str_to_phase(s: &str) -> Result<Phase, OrbitraError> {
         "RECLAIM" => Ok(Phase::Reclaim),
         "VOID" => Ok(Phase::Void),
         "CREATE" => Ok(Phase::Create),
-        _ => Err(OrbitraError::invalid_request("Unknown Phase value.")),
+        _ => Err(TallyrailError::invalid_request("Unknown Phase value.")),
     }
 }
 
-fn obj_of(val: Value, label: &str) -> Result<BTreeMap<String, Value>, OrbitraError> {
+fn obj_of(val: Value, label: &str) -> Result<BTreeMap<String, Value>, TallyrailError> {
     match val {
         Value::Object(m) => Ok(m),
-        _ => Err(OrbitraError::invalid_request(format!(
+        _ => Err(TallyrailError::invalid_request(format!(
             "Expected JSON object for {label}."
         ))),
     }
 }
 
-fn req_str(map: &mut BTreeMap<String, Value>, key: &str) -> Result<String, OrbitraError> {
+fn req_str(map: &mut BTreeMap<String, Value>, key: &str) -> Result<String, TallyrailError> {
     match map.remove(key) {
         Some(Value::Str(s)) => Ok(s),
-        _ => Err(OrbitraError::invalid_request(format!(
+        _ => Err(TallyrailError::invalid_request(format!(
             "Missing or invalid string field {key}."
         ))),
     }
 }
 
-fn opt_str(map: &mut BTreeMap<String, Value>, key: &str) -> Result<Option<String>, OrbitraError> {
+fn opt_str(map: &mut BTreeMap<String, Value>, key: &str) -> Result<Option<String>, TallyrailError> {
     match map.remove(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::Str(s)) => Ok(Some(s)),
-        _ => Err(OrbitraError::invalid_request(format!(
+        _ => Err(TallyrailError::invalid_request(format!(
             "Invalid optional string field {key}."
         ))),
     }
 }
 
-fn req_bool(map: &mut BTreeMap<String, Value>, key: &str) -> Result<bool, OrbitraError> {
+fn req_bool(map: &mut BTreeMap<String, Value>, key: &str) -> Result<bool, TallyrailError> {
     match map.remove(key) {
         Some(Value::Bool(b)) => Ok(b),
-        _ => Err(OrbitraError::invalid_request(format!(
+        _ => Err(TallyrailError::invalid_request(format!(
             "Missing or invalid bool field {key}."
         ))),
     }
 }
 
-fn decode_user_obj(v: Value) -> Result<User, OrbitraError> {
+fn decode_user_obj(v: Value) -> Result<User, TallyrailError> {
     let mut m = obj_of(v, "User")?;
     Ok(User {
         id: req_str(&mut m, "id")?,
@@ -216,7 +216,7 @@ fn decode_user_obj(v: Value) -> Result<User, OrbitraError> {
     })
 }
 
-fn decode_invitation_obj(v: Value) -> Result<InvitationSummary, OrbitraError> {
+fn decode_invitation_obj(v: Value) -> Result<InvitationSummary, TallyrailError> {
     let mut m = obj_of(v, "InvitationSummary")?;
     Ok(InvitationSummary {
         id: req_str(&mut m, "id")?,
@@ -230,14 +230,14 @@ fn decode_invitation_obj(v: Value) -> Result<InvitationSummary, OrbitraError> {
     })
 }
 
-fn decode_treasury_member_obj(v: Value) -> Result<TreasuryMember, OrbitraError> {
+fn decode_treasury_member_obj(v: Value) -> Result<TreasuryMember, TallyrailError> {
     let mut m = obj_of(v, "TreasuryMember")?;
     Ok(TreasuryMember {
         user_id: req_str(&mut m, "userId")?,
         role: match req_str(&mut m, "role")?.as_str() {
             "AUDITOR" => TreasuryGrantRole::Auditor,
             _ => {
-                return Err(OrbitraError::invalid_request(
+                return Err(TallyrailError::invalid_request(
                     "Unknown TreasuryGrantRole value.",
                 ))
             }
@@ -245,7 +245,7 @@ fn decode_treasury_member_obj(v: Value) -> Result<TreasuryMember, OrbitraError> 
     })
 }
 
-fn decode_treasury_member_change(raw: &str) -> Result<TreasuryMemberChange, OrbitraError> {
+fn decode_treasury_member_change(raw: &str) -> Result<TreasuryMemberChange, TallyrailError> {
     let mut m = obj_of(json::parse(raw)?, "TreasuryMemberChange")?;
     Ok(TreasuryMemberChange {
         user_id: req_str(&mut m, "userId")?,
@@ -253,7 +253,7 @@ fn decode_treasury_member_change(raw: &str) -> Result<TreasuryMemberChange, Orbi
             "AUDITOR" => TreasuryMemberState::Auditor,
             "NONE" => TreasuryMemberState::None,
             _ => {
-                return Err(OrbitraError::invalid_request(
+                return Err(TallyrailError::invalid_request(
                     "Unknown TreasuryMemberState value.",
                 ))
             }
@@ -265,7 +265,7 @@ fn decode_treasury_member_change(raw: &str) -> Result<TreasuryMemberChange, Orbi
     })
 }
 
-fn decode_broadcast_response(raw: &str) -> Result<BroadcastResponse, OrbitraError> {
+fn decode_broadcast_response(raw: &str) -> Result<BroadcastResponse, TallyrailError> {
     let mut m = obj_of(json::parse(raw)?, "BroadcastResponse")?;
     Ok(BroadcastResponse {
         preparation_id: req_str(&mut m, "preparationId")?,
@@ -298,7 +298,7 @@ impl<T: Transport> Client<T> {
     pub fn register_challenge(
         &self,
         req: &RegisterChallengeRequest,
-    ) -> Result<Response<Challenge>, OrbitraError> {
+    ) -> Result<Response<Challenge>, TallyrailError> {
         let mut body = String::from("{");
         let mut first = true;
         json_kv(&mut body, &mut first, "wallet", &req.wallet);
@@ -322,7 +322,7 @@ impl<T: Transport> Client<T> {
     pub fn register_verify(
         &self,
         req: &RegisterVerifyRequest,
-    ) -> Result<R3AuthResult, OrbitraError> {
+    ) -> Result<R3AuthResult, TallyrailError> {
         let mut body = String::from("{");
         let mut first = true;
         json_kv(&mut body, &mut first, "challengeId", &req.challenge_id);
@@ -347,7 +347,7 @@ impl<T: Transport> Client<T> {
     pub fn invite_challenge(
         &self,
         req: &InviteChallengeRequest,
-    ) -> Result<Response<Challenge>, OrbitraError> {
+    ) -> Result<Response<Challenge>, TallyrailError> {
         let mut body = String::from("{");
         let mut first = true;
         json_kv(&mut body, &mut first, "orgId", &req.org_id);
@@ -369,7 +369,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn invite_accept(&self, req: &InviteAcceptRequest) -> Result<R3AuthResult, OrbitraError> {
+    pub fn invite_accept(&self, req: &InviteAcceptRequest) -> Result<R3AuthResult, TallyrailError> {
         let mut body = String::from("{");
         let mut first = true;
         json_kv(&mut body, &mut first, "challengeId", &req.challenge_id);
@@ -394,7 +394,7 @@ impl<T: Transport> Client<T> {
         &self,
         org_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<R3AuthResult, OrbitraError> {
+    ) -> Result<R3AuthResult, TallyrailError> {
         let mut body = String::from("{");
         let mut first = true;
         json_kv(&mut body, &mut first, "orgId", org_id);
@@ -414,7 +414,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn list_org_members(&self, org_id: &str) -> Result<Response<Vec<User>>, OrbitraError> {
+    pub fn list_org_members(&self, org_id: &str) -> Result<Response<Vec<User>>, TallyrailError> {
         let seg = validate_path_segment("orgId", org_id)?;
         let path = format!("/api/v1/organizations/{seg}/members");
         let resp = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -424,7 +424,7 @@ impl<T: Transport> Client<T> {
                 .into_iter()
                 .map(decode_user_obj)
                 .collect::<Result<Vec<_>, _>>()?,
-            _ => return Err(OrbitraError::invalid_request("Missing items array.")),
+            _ => return Err(TallyrailError::invalid_request("Missing items array.")),
         };
         Ok(Response {
             http_status: resp.status,
@@ -435,7 +435,7 @@ impl<T: Transport> Client<T> {
     pub fn list_org_invitations(
         &self,
         org_id: &str,
-    ) -> Result<Response<Vec<InvitationSummary>>, OrbitraError> {
+    ) -> Result<Response<Vec<InvitationSummary>>, TallyrailError> {
         let seg = validate_path_segment("orgId", org_id)?;
         let path = format!("/api/v1/organizations/{seg}/invitations");
         let resp = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -445,7 +445,7 @@ impl<T: Transport> Client<T> {
                 .into_iter()
                 .map(decode_invitation_obj)
                 .collect::<Result<Vec<_>, _>>()?,
-            _ => return Err(OrbitraError::invalid_request("Missing items array.")),
+            _ => return Err(TallyrailError::invalid_request("Missing items array.")),
         };
         Ok(Response {
             http_status: resp.status,
@@ -458,7 +458,7 @@ impl<T: Transport> Client<T> {
         org_id: &str,
         req: &CreateInvitationRequest,
         headers: &MutationHeaders,
-    ) -> Result<Response<CreatedInvitation>, OrbitraError> {
+    ) -> Result<Response<CreatedInvitation>, TallyrailError> {
         let seg = validate_path_segment("orgId", org_id)?;
         let path = format!("/api/v1/organizations/{seg}/invitations");
         let mut body = String::from("{");
@@ -478,7 +478,7 @@ impl<T: Transport> Client<T> {
         let mut m = obj_of(json::parse(&resp.body)?, "CreatedInvitation")?;
         let invitation = decode_invitation_obj(
             m.remove("invitation")
-                .ok_or_else(|| OrbitraError::invalid_request("Missing invitation object."))?,
+                .ok_or_else(|| TallyrailError::invalid_request("Missing invitation object."))?,
         )?;
         let token = req_str(&mut m, "token")?;
         Ok(Response {
@@ -492,7 +492,7 @@ impl<T: Transport> Client<T> {
         org_id: &str,
         invitation_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<InvitationSummary>, OrbitraError> {
+    ) -> Result<Response<InvitationSummary>, TallyrailError> {
         let org_seg = validate_path_segment("orgId", org_id)?;
         let inv_seg = validate_path_segment("invitationId", invitation_id)?;
         let path = format!("/api/v1/organizations/{org_seg}/invitations/{inv_seg}");
@@ -507,7 +507,7 @@ impl<T: Transport> Client<T> {
     pub fn list_treasury_members(
         &self,
         treasury_id: &str,
-    ) -> Result<Response<Vec<TreasuryMember>>, OrbitraError> {
+    ) -> Result<Response<Vec<TreasuryMember>>, TallyrailError> {
         let seg = validate_path_segment("treasuryId", treasury_id)?;
         let path = format!("/api/v1/treasuries/{seg}/members");
         let resp = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -517,7 +517,7 @@ impl<T: Transport> Client<T> {
                 .into_iter()
                 .map(decode_treasury_member_obj)
                 .collect::<Result<Vec<_>, _>>()?,
-            _ => return Err(OrbitraError::invalid_request("Missing items array.")),
+            _ => return Err(TallyrailError::invalid_request("Missing items array.")),
         };
         Ok(Response {
             http_status: resp.status,
@@ -532,7 +532,7 @@ impl<T: Transport> Client<T> {
         user_id: &str,
         req: &TreasuryMemberInput,
         headers: &MutationHeaders,
-    ) -> Result<Response<TreasuryMemberChange>, OrbitraError> {
+    ) -> Result<Response<TreasuryMemberChange>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", treasury_id)?;
         let uid = validate_path_segment("userId", user_id)?;
         let path = format!("/api/v1/treasuries/{tid}/members/{uid}");
@@ -562,7 +562,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         user_id: &str,
         headers: &MutationHeaders,
-    ) -> Result<Response<TreasuryMemberChange>, OrbitraError> {
+    ) -> Result<Response<TreasuryMemberChange>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", treasury_id)?;
         let uid = validate_path_segment("userId", user_id)?;
         let path = format!("/api/v1/treasuries/{tid}/members/{uid}");
@@ -576,7 +576,7 @@ impl<T: Transport> Client<T> {
     pub fn get_preparation(
         &self,
         preparation_id: &str,
-    ) -> Result<Response<PreparationDetail>, OrbitraError> {
+    ) -> Result<Response<PreparationDetail>, TallyrailError> {
         let seg = validate_path_segment("preparationId", preparation_id)?;
         let path = format!("/api/v1/preparations/{seg}");
         let resp = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -608,7 +608,7 @@ impl<T: Transport> Client<T> {
         preparation_id: &str,
         req: &BroadcastRequest,
         headers: &MutationHeaders,
-    ) -> Result<Response<BroadcastResponse>, OrbitraError> {
+    ) -> Result<Response<BroadcastResponse>, TallyrailError> {
         let seg = validate_path_segment("preparationId", preparation_id)?;
         let path = format!("/api/v1/preparations/{seg}/broadcast");
         let csrf = headers
@@ -617,7 +617,7 @@ impl<T: Transport> Client<T> {
             .or(self.csrf.as_deref())
             .filter(|v| !v.is_empty())
             .ok_or_else(|| {
-                OrbitraError::invalid_request("Mutation requires X-Orbitra-CSRF header.")
+                TallyrailError::invalid_request("Mutation requires X-Orbitra-CSRF header.")
             })?;
         let idempotency_key = headers
             .idempotency_key
@@ -657,7 +657,7 @@ impl<T: Transport> Client<T> {
         }
         let parsed_err =
             json::decode_error(&raw).unwrap_or_else(|_| crate::fallback_error_for_status(status));
-        Err(OrbitraError::new(status, parsed_err))
+        Err(TallyrailError::new(status, parsed_err))
     }
 
     pub fn prepare_funding(
@@ -665,7 +665,7 @@ impl<T: Transport> Client<T> {
         treasury_id: &str,
         req: &PrepareFundingRequest,
         headers: &MutationHeaders,
-    ) -> Result<Response<Prepared>, OrbitraError> {
+    ) -> Result<Response<Prepared>, TallyrailError> {
         let seg = validate_path_segment("treasuryId", treasury_id)?;
         let path = format!("/api/v1/treasuries/{seg}/funding/prepare");
         let mut body = String::from("{");
@@ -709,8 +709,8 @@ mod tests {
     const WALLET: &str = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
     struct FnTransport<F>(F);
-    impl<F: Fn(HttpRequest) -> Result<HttpResponse, OrbitraError>> Transport for FnTransport<F> {
-        fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    impl<F: Fn(HttpRequest) -> Result<HttpResponse, TallyrailError>> Transport for FnTransport<F> {
+        fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
             (self.0)(request)
         }
     }

@@ -29,9 +29,9 @@ flowchart LR
   end
 
   subgraph sepolia["Sepolia Testnet (eip155:11155111)"]
-    vault["OrbitraVault"]
+    vault["Tallyrail vault"]
     refdep["ReferenceDeposit (86,400s timelock)"]
-    oft["OrbitraTestOFT (ORBLZ)"]
+    oft["Tallyrail test OFT (ORBLZ)"]
     itsasset["ORBAX Interchain Asset"]
     evext["External Protocols (CCTP d0 / LZ 40161 / Axelar)"]
   end
@@ -85,7 +85,7 @@ flowchart LR
 | Rail clients | `crates/rail-cctp`, `crates/rail-layerzero`, `crates/rail-axelar` | Provider-specific RPC validation, message lookup, and destination chain checks | Fail-closed RPC checks and destination chain checks landed. |
 | PostgreSQL | `migrations/` | Tenant-isolated storage with `FORCE ROW LEVEL SECURITY` | `38` forced-RLS tables (`0001`-`0006` migrations) + `security_invoker` views + durable broadcast leases. |
 | Stellar contracts | `contracts/stellar/treasury-policy`, `contracts/stellar/rail-{cctp,layerzero,axelar}` | On-chain policy enforcement, budget holds, approvals, delegation, rail dispatch | Deployed R2.1 IDs live on testnet. Rail contracts bind a single `treasury` in `__constructor`; local source adds `UsedDigest(BytesN<32>)` with TTL extension (live R2.1 bytecode predates it). Per-treasury contract isolation proposed under `ADR-R3-02`. |
-| Sepolia contracts | `contracts/external/` (`OrbitraVault`, `ReferenceDeposit`, `OrbitraTestOFT`, `ORBAX`) | Destination vault, recoverable deposit escrow (86,400s timelock), test OFT/ITS assets | Deployed R2.1 IDs live on Sepolia. Local `OrbitraTestOFT.sol` includes `processedNonces[srcEid][sender][nonce]`. |
+| Sepolia contracts | `contracts/external/` (Tallyrail vault, `ReferenceDeposit`, Tallyrail test OFT, `ORBAX`) | Destination vault, recoverable deposit escrow (86,400s timelock), test OFT/ITS assets | Deployed R2.1 IDs live on Sepolia. Local `OrbitraTestOFT.sol` includes `processedNonces[srcEid][sender][nonce]`. |
 
 ### API Boundary Notes
 

@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="docs/assets/hero/tallyrail-hero.svg" alt="Orbitra: one treasury, multiple chains. Policy-controlled, recoverable cross-chain treasury settlement on Stellar." width="100%">
+<img src="docs/assets/hero/tallyrail-hero.svg" alt="Tallyrail: one treasury, multiple chains. Policy-controlled, recoverable cross-chain treasury settlement on Stellar." width="100%">
 
 <br>
 
 **Policy-controlled, recoverable settlement for cross-chain treasury operations.**<br>
 One treasury. Multiple chains. Verify every outcome.
 
-<sub>Formerly named Orbitra. Package, crate and contract identifiers keep the old name.</sub>
+<sub>Formerly named Orbitra. Server crates, environment variables and deployed contracts keep the old name.</sub>
 
 <br>
 
@@ -23,11 +23,11 @@ One treasury. Multiple chains. Verify every outcome.
 
 > **public testnet; unaudited; test assets only** (Stellar Testnet and Ethereum Sepolia, no mainnet). Read [Limitations](docs/LIMITATIONS.md) before relying on any claim below.
 
-**The transfer arrived, but the deposit failed. Who controls the funds now?** The beneficiary of the claim in `OrbitraVault` on Sepolia: they can retry the deposit or reclaim the exact net amount. A deposit rejected for capacity can only be reclaimed, because the capacity is immutable.
+**The transfer arrived, but the deposit failed. Who controls the funds now?** The beneficiary of the claim in Tallyrail vault on Sepolia: they can retry the deposit or reclaim the exact net amount. A deposit rejected for capacity can only be reclaimed, because the capacity is immutable.
 
 - **No wallet:** open [the simulated walkthrough](https://tallyrail.zerovant-labs.tech/judge).
 - **A recorded reclaim:** [`0x2dc8dca3…5785`](https://sepolia.etherscan.io/tx/0x2dc8dca36b22a668eeb139bfb44d0335772a4f22f4d826977143ae13ad835785), from a low-capacity test vault, signed by a scripted wallet ([record](evidence/e01/testnet/cctp-web.md)).
-- **Not deployed yet:** a [public settlement receipt and deposit preflight](docs/SETTLEMENT_RECEIPT.md), which states what was checked. Prior work is listed in the [disclosure](docs/FULL_ORBIT_DISCLOSURE.md).
+- **Live on the public site:** a [public settlement receipt](docs/SETTLEMENT_RECEIPT.md) at [`/verify`](https://tallyrail.zerovant-labs.tech/verify), read back there on 2026-12-27. The deposit preflight in the same document has not been checked on the public site. Prior work is listed in the [disclosure](docs/FULL_ORBIT_DISCLOSURE.md).
 - **Stellar tools used:** Soroban contracts, Stellar CLI, `@stellar/stellar-sdk`, SEP-10 sign-in, Stellar Asset Contracts and Circle CCTP V2 on Stellar.
 
 ---
@@ -105,7 +105,7 @@ Circle CCTP V2 (USDC, both directions), LayerZero OFT V2 (`ORBLZ`) and Axelar IT
 <td valign="top">
 
 **Recover eligible failures**<br>
-On the outbound CCTP route a rejected destination action leaves funds in `OrbitraVault`. Only the beneficiary can act: reclaim, or retry where a retry can succeed (not after a capacity rejection).
+On the outbound CCTP route a rejected destination action leaves funds in Tallyrail vault. Only the beneficiary can act: reclaim, or retry where a retry can succeed (not after a capacity rejection).
 
 </td>
 <td valign="top">
@@ -174,7 +174,7 @@ Stellar is the source of policy authority for outbound treasury operations, not 
 | Stellar CLI and StellarExpert | The operator harness invokes Soroban contracts; reviewers can inspect testnet transactions through the recorded explorer links. | [Testnet harness](scripts/testnet/README.md), [release evidence](docs/reference/release-evidence.md) |
 | Circle CCTP V2, LayerZero OFT V2, Axelar ITS | Connect Stellar Testnet to Sepolia: two USDC directions via CCTP and one outbound test-token route per additional rail. | [Provider integrations](docs/integrations/overview.md), [route matrix](#networks-assets-and-routes) |
 
-The in-repository Rust (`orbitra-sdk`, `orbitra_sdk::r3`) and TypeScript (`@orbitra/sdk`, `@orbitra/sdk/r3`) SDKs provide typed access to the Tallyrail API. See [SDK guide](docs/developers/sdk.md) and [R3 OpenAPI spec](docs/developers/openapi-r3.yaml).
+The in-repository Rust (`tallyrail-sdk`, `tallyrail_sdk::r3`) and TypeScript (`@tallyrail/sdk`, `@tallyrail/sdk/r3`) SDKs provide typed access to the Tallyrail API. See [SDK guide](docs/developers/sdk.md) and [R3 OpenAPI spec](docs/developers/openapi-r3.yaml).
 
 ---
 
@@ -207,7 +207,7 @@ Only CCTP carries USDC. LayerZero and Axelar move purpose-built test tokens, out
 <img src="docs/assets/diagrams/success-vs-recovery.svg" alt="Side-by-side: a completed 1 USDC outbound settlement versus a 2 USDC over-cap destination rejection that is reclaimed by the beneficiary." width="100%">
 </p>
 
-Recovery applies **only** to funds that reached `OrbitraVault` on the outbound CCTP route. It is not a reversal of a bridge transfer: the burn and mint stay final. LayerZero, Axelar and inbound CCTP have no recovery path. Guides: [Settlement](docs/SETTLEMENT.md), [Recovery](docs/RECOVERY.md).
+Recovery applies **only** to funds that reached Tallyrail vault on the outbound CCTP route. It is not a reversal of a bridge transfer: the burn and mint stay final. LayerZero, Axelar and inbound CCTP have no recovery path. Guides: [Settlement](docs/SETTLEMENT.md), [Recovery](docs/RECOVERY.md).
 
 ---
 
@@ -277,7 +277,7 @@ Legend: **Contract** = on-chain code in this repo; **API** = route in `crates/ap
 | Agent grants and bounded proposals | Yes | Yes | Yes | Grants on-chain; planner Local; `L-R3-11` `PENDING` |
 | Outbound CCTP USDC with destination retry & reclaim | Yes (EVM) | Yes | Yes | `L03`, `L04`; `L-R3-08` (`PENDING (PARTIAL)`: burn `79380e93...`) |
 | Inbound CCTP USDC funding (assisted) | Yes | Yes | Yes | `L02`; `L-R3-05` `PENDING` |
-| Outbound LayerZero OFT (`ORBLZ`) & Axelar ITS (`ORBAX`) | Yes | Yes | Yes | `L06`, `L07`; `L-R3-06`/`L-R3-07` `PENDING` |
+| Outbound LayerZero OFT (`ORBLZ`) & Axelar ITS (`ORBAX`) | Yes | Yes | Yes | `L06`, `L07`; one web transfer each on 2026-12-26 ([run](docs/testing/web-verification.md#layerzero-and-axelar-in-the-web-app-2026-12-25-and-2026-12-26-utc)); `L-R3-06`/`L-R3-07` `PENDING` |
 | Ledger, audit events, reports, PostgreSQL reconciliation | n/a | Yes (`38` forced-RLS tables) | Yes | `L08`; `L-R3-12` `PENDING` |
 | Webhook subscriptions | n/a | R4: signed delivery, tested with a local double only (`/capabilities` still reports `webhooks: false`) | No | None (local only) |
 | Tallyrail CLI | No | No | No | Not provided. Use SDKs, `examples/`, `stellar` CLI and `scripts/testnet/` |
@@ -287,7 +287,7 @@ Legend: **Contract** = on-chain code in this repo; **API** = route in `crates/ap
 
 ## R4 additions (not released)
 
-R4 code is merged into `main`. It is **not released and not independently reviewed**. A CCTP round trip by CLI ran on 2026-12-23 ([record](evidence/e01/testnet/cctp-live.md)). On 2026-12-24 the web app, API and indexer ran transfers in both directions, a rejected deposit with reclaim, approvals and governance on testnet, signed by a scripted test wallet, not a browser extension ([web verification record](docs/testing/web-verification.md)). LayerZero and Axelar have no R4 proof, Intent V2 is not used by the API or web, and `config/testnet.r2.1.manifest.json` still names the R2.1 contracts. See the [version matrix](docs/VERSIONS.md).
+R4 code is merged into `main`. It is **not released and not independently reviewed**. A CCTP round trip by CLI ran on 2026-12-23 ([record](evidence/e01/testnet/cctp-live.md)). On 2026-12-24 the web app, API and indexer ran transfers in both directions, a rejected deposit with reclaim, approvals and governance on testnet, signed by a scripted test wallet, not a browser extension ([web verification record](docs/testing/web-verification.md)). On 2026-12-26 one LayerZero and one Axelar transfer reached `COMPLETED` from a local web instance on the current rails ([run](docs/testing/web-verification.md#layerzero-and-axelar-in-the-web-app-2026-12-25-and-2026-12-26-utc)). Their transactions are listed in [`web-current.json`](evidence/e01/testnet/web-current.json), which is not signed yet. Intent V2 is not used by the API or web, and `config/testnet.r2.1.manifest.json` still names the R2.1 contracts. See the [version matrix](docs/VERSIONS.md).
 
 - **Treasury controls:** governance, weekly and monthly limits and holds, risk sources, exposure, valuation and stress, evidence and access.
 - **Payments:** suppliers and payees, invoices, ERP and batch import, mandates and orders, mandated funding.
@@ -312,7 +312,7 @@ Several parts are inert: nothing delivers webhooks, nothing observes inbound pay
 
 - **Authority is on-chain.** PostgreSQL (forced RLS; `38/38` tables in the deployed R3 schema, `migrations/0001..0006`, with later migrations local only) and the indexer never create spend permission or fabricate receipt.
 - **Humans authorize.** Agents propose; approvers sign the exact intent digest (`ORBITRA/INTENT/1`); the proposer cannot approve its own intent.
-- **Cryptographic wallet auth & replay protection:** SEP-10 Ed25519 XDR (`Keypair.verify` + `ed25519-dalek`), EIP-4361 SIWE (EIP-191 low-S), OS CSPRNG nonces, strict `TESTNET` `ORBITRA_ORIGIN`, nonce and digest tracking on Stellar and `usedNonce`/`usedDigest` on `OrbitraVault`.
+- **Cryptographic wallet auth & replay protection:** SEP-10 Ed25519 XDR (`Keypair.verify` + `ed25519-dalek`), EIP-4361 SIWE (EIP-191 low-S), OS CSPRNG nonces, strict `TESTNET` `ORBITRA_ORIGIN`, nonce and digest tracking on Stellar and `usedNonce`/`usedDigest` on Tallyrail vault.
 - **Trust assumptions:** Circle attesters, LayerZero and Axelar infrastructure, Stellar and Sepolia RPC providers.
 - **Known limits:** unaudited; recovery applies only to outbound CCTP `ReferenceDeposit`; LayerZero and Axelar use test tokens; Stellar-to-Sepolia `USDC`/`ORBLZ` must satisfy 7-to-6 decimal precision (`gross % 10 == 0`); under narrowed `SE-R3-01`, EVM uses desktop EIP-6963 wallets while Stellar inside `/app` supports Varial, xBull, Hana, Albedo, LOBSTR, and WalletConnect QR; full `L-R3-01..L-R3-13` multi-wallet matrix remains `PENDING` until partner verification finishes.
 
@@ -330,12 +330,12 @@ Contracts the manifest and the web app name now: `RailCctp` (2026-12-25 UTC) and
 | :--- | :--- | :--- |
 | `TreasuryPolicy` (CCTP) | `stellar:testnet` | [`CAK6JCTVEZZBEZTURGTC5UCTUUCXWRL456MUB7P3RWP4C5PCCAW6F2CT`](https://stellar.expert/explorer/testnet/contract/CAK6JCTVEZZBEZTURGTC5UCTUUCXWRL456MUB7P3RWP4C5PCCAW6F2CT) |
 | `RailCctp` | `stellar:testnet` | [`CBXZQJMBIZ5XTGURQMESQWF3GAU6J6AB4ESGMVWE45JK4CAEEXDLMYAS`](https://stellar.expert/explorer/testnet/contract/CBXZQJMBIZ5XTGURQMESQWF3GAU6J6AB4ESGMVWE45JK4CAEEXDLMYAS) |
-| `OrbitraVault` | `eip155:11155111` | [`0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe`](https://sepolia.etherscan.io/address/0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe) |
+| Tallyrail vault | `eip155:11155111` | [`0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe`](https://sepolia.etherscan.io/address/0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe) |
 | `ReferenceDeposit` | `eip155:11155111` | [`0xA15a818c7DB36609D94090B682654e8878F786F5`](https://sepolia.etherscan.io/address/0xA15a818c7DB36609D94090B682654e8878F786F5) |
 | `TreasuryPolicy` (LayerZero) | `stellar:testnet` | [`CBZO4NGZJA5UCWCT54KL5MFQLGJR5PMGH3CVJA3UFOWBUG3OAV2MC7EB`](https://stellar.expert/explorer/testnet/contract/CBZO4NGZJA5UCWCT54KL5MFQLGJR5PMGH3CVJA3UFOWBUG3OAV2MC7EB) |
 | `RailLayerzero` | `stellar:testnet` | [`CAOU3L5KR4BTPABLNMVFGTH74XUTC6LCYXILITFIE3WPW5KBZ2PETA2K`](https://stellar.expert/explorer/testnet/contract/CAOU3L5KR4BTPABLNMVFGTH74XUTC6LCYXILITFIE3WPW5KBZ2PETA2K) |
 | `ORBLZ` SAC | `stellar:testnet` | [`CBVS44AT2ZSSGX473ZEHP3SOFU6DC7ISWRNP2J7MT3MRY5ZJ7XZXY5KO`](https://stellar.expert/explorer/testnet/contract/CBVS44AT2ZSSGX473ZEHP3SOFU6DC7ISWRNP2J7MT3MRY5ZJ7XZXY5KO) |
-| `OrbitraTestOFT` | `eip155:11155111` | [`0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350`](https://sepolia.etherscan.io/address/0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350) |
+| Tallyrail test OFT | `eip155:11155111` | [`0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350`](https://sepolia.etherscan.io/address/0x50B497Eb474bF1989DF9bd0f0EBA6208B8E2D350) |
 | `TreasuryPolicy` (Axelar) | `stellar:testnet` | [`CBSPLLAOLEY2AEYMXYXT7NGZD5GE35HKCG6K5HAQ4QLSKFIZ3UQLE45E`](https://stellar.expert/explorer/testnet/contract/CBSPLLAOLEY2AEYMXYXT7NGZD5GE35HKCG6K5HAQ4QLSKFIZ3UQLE45E) |
 | `RailAxelar` | `stellar:testnet` | [`CCFOTSI62SW5PJ47GFWJKV76BEMU766UYTATOFLO2OR4WMLQNEFQG5OX`](https://stellar.expert/explorer/testnet/contract/CCFOTSI62SW5PJ47GFWJKV76BEMU766UYTATOFLO2OR4WMLQNEFQG5OX) |
 | `ORBAX` ITS | `stellar:testnet` | [`CCQNIZ7CJRSAJV4TC6YTFS3HPUPJI2N6RGLDGA46S22FRDWAQI457OJQ`](https://stellar.expert/explorer/testnet/contract/CCQNIZ7CJRSAJV4TC6YTFS3HPUPJI2N6RGLDGA46S22FRDWAQI457OJQ) |
@@ -347,7 +347,7 @@ Deployed on 2026-12-25 UTC and tested with the Stellar CLI only, not configured 
 | :--- | :--- | :--- |
 | `TreasuryPolicy` (LayerZero) | `stellar:testnet` | [`CBUJO53ERDZSNGUIDA6NZ3TCGSEUNE6GMZBKLR3E25HG2DKWVX7MSYCC`](https://stellar.expert/explorer/testnet/contract/CBUJO53ERDZSNGUIDA6NZ3TCGSEUNE6GMZBKLR3E25HG2DKWVX7MSYCC) |
 | `RailLayerzero` | `stellar:testnet` | [`CC5KYOMARTCLMO3D52LRDZNXOCXGNU6YAMSVSNNO2QOVCDGXBXWLVZDD`](https://stellar.expert/explorer/testnet/contract/CC5KYOMARTCLMO3D52LRDZNXOCXGNU6YAMSVSNNO2QOVCDGXBXWLVZDD) |
-| `OrbitraTestOFT` | `eip155:11155111` | [`0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96`](https://sepolia.etherscan.io/address/0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96) |
+| Tallyrail test OFT | `eip155:11155111` | [`0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96`](https://sepolia.etherscan.io/address/0x1607b2D4711bDf78B1A7566FE62d69B2d181Ad96) |
 | `TreasuryPolicy` (Axelar) | `stellar:testnet` | [`CCWKONMYEMDF7N5TDNHWB6CBUMJRDF3HPG43POOMSBF2DKWA47TOMQOX`](https://stellar.expert/explorer/testnet/contract/CCWKONMYEMDF7N5TDNHWB6CBUMJRDF3HPG43POOMSBF2DKWA47TOMQOX) |
 | `RailAxelar` | `stellar:testnet` | [`CD66YZDOIBTGKN3ADUWWTQDH3H3MQ3VENUUJV2F77QEK66QI5T3GMM27`](https://stellar.expert/explorer/testnet/contract/CD66YZDOIBTGKN3ADUWWTQDH3H3MQ3VENUUJV2F77QEK66QI5T3GMM27) |
 | `ORBAX` ITS | `stellar:testnet` | [`CBDEHONV64PFY7NL3E27WNSLVKDGAZ4L7X6E7LZIH3P4TGOIUZBRUL2U`](https://stellar.expert/explorer/testnet/contract/CBDEHONV64PFY7NL3E27WNSLVKDGAZ4L7X6E7LZIH3P4TGOIUZBRUL2U) |
@@ -367,9 +367,9 @@ Deployed on 2026-12-25 UTC and tested with the Stellar CLI only, not configured 
 | `RailAxelar` (Soroban) | `stellar:testnet` | [`CBLEARTJEXACZGD4LF2P4ZOYM2KIU5A5TIVJ75SNYJLOJ42QZLTAVTDE`](https://stellar.expert/explorer/testnet/contract/CBLEARTJEXACZGD4LF2P4ZOYM2KIU5A5TIVJ75SNYJLOJ42QZLTAVTDE) |
 | `ORBLZ` SAC (Soroban) | `stellar:testnet` | [`CBLUMDB4HSDCA7H72VA7ISSFSTWDNLZIJZQD4V4IKBFFTYXLNJXHHHKO`](https://stellar.expert/explorer/testnet/contract/CBLUMDB4HSDCA7H72VA7ISSFSTWDNLZIJZQD4V4IKBFFTYXLNJXHHHKO) |
 | `ORBAX` ITS (Soroban) | `stellar:testnet` | [`CAI6IJKNKWFTPRIRSPVFN4XSF3UNBAJPBJ7EN4LKFYIS56HD5NBJQJY4`](https://stellar.expert/explorer/testnet/contract/CAI6IJKNKWFTPRIRSPVFN4XSF3UNBAJPBJ7EN4LKFYIS56HD5NBJQJY4) |
-| `OrbitraVault` (EVM) | `eip155:11155111` | [`0x1324eE360C5e0B18fc793DE9712F3266447Da7BA`](https://sepolia.etherscan.io/address/0x1324eE360C5e0B18fc793DE9712F3266447Da7BA) |
+| Tallyrail vault (EVM) | `eip155:11155111` | [`0x1324eE360C5e0B18fc793DE9712F3266447Da7BA`](https://sepolia.etherscan.io/address/0x1324eE360C5e0B18fc793DE9712F3266447Da7BA) |
 | `ReferenceDeposit` (EVM) | `eip155:11155111` | [`0x2A4951dec50691aCe423b828eDeA7bb190838F7d`](https://sepolia.etherscan.io/address/0x2A4951dec50691aCe423b828eDeA7bb190838F7d) |
-| `OrbitraTestOFT` (EVM) | `eip155:11155111` | [`0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342`](https://sepolia.etherscan.io/address/0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342) |
+| Tallyrail test OFT (EVM) | `eip155:11155111` | [`0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342`](https://sepolia.etherscan.io/address/0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342) |
 | `ORBAX` InterchainToken (EVM) | `eip155:11155111` | [`0xd1b6312217c8ce503be60a067a3b70a663941d8a`](https://sepolia.etherscan.io/address/0xd1b6312217c8ce503be60a067a3b70a663941d8a) |
 
 </details>
@@ -401,8 +401,8 @@ Local web app, no API, database, wallet or testnet funds. Needs Node `22.22.0` a
 ```bash
 git clone https://github.com/Zerovant-Labs/tallyrail.git && cd tallyrail
 pnpm install --frozen-lockfile
-pnpm --filter @orbitra/web build
-pnpm --filter @orbitra/web start      # http://localhost:3000, ORBITRA_MODE defaults to LOCAL
+pnpm --filter @tallyrail/web build
+pnpm --filter @tallyrail/web start      # http://localhost:3000, ORBITRA_MODE defaults to LOCAL
 ```
 
 Expected: `/`, `/judge`, `/demo` and `/verify` load. `/healthz` answers `503` because no API is running. Stop with `Ctrl+C`.
@@ -421,7 +421,7 @@ bash scripts/bootstrap.sh
 bash scripts/doctor.sh
 bash scripts/check-schema.sh
 ORBITRA_RUN_PLAYWRIGHT=1 bash scripts/verify-worker.sh ALL
-pnpm --filter @orbitra/web test:e2e
+pnpm --filter @tallyrail/web test:e2e
 bash scripts/test-db.sh
 bash scripts/audit-coverage.sh
 pnpm test:evidence
@@ -434,7 +434,7 @@ ORBITRA_MODE=TESTNET bash scripts/release-check.sh   # does not pass today, see 
 
 </details>
 
-Use the API from code with the in-repo SDKs (`@orbitra/sdk` and `@orbitra/sdk/r3` are private workspace packages, or `orbitra_sdk::r3`) or the example clients in [examples/](examples/README.md) (`health`, `routes`, `quickstart`, `inspect`). Build Soroban WASM with:
+Use the API from code with the in-repo SDKs (`@tallyrail/sdk` and `@tallyrail/sdk/r3` are private workspace packages, or `tallyrail_sdk::r3`) or the example clients in [examples/](examples/README.md) (`health`, `routes`, `quickstart`, `inspect`). Build Soroban WASM with:
 
 ```bash
 cargo build --release --target wasm32v1-none --locked --offline \
@@ -451,9 +451,9 @@ Live harnesses: [scripts/testnet/README.md](scripts/testnet/README.md). Guides: 
 | Path | Contents |
 | :--- | :--- |
 | `contracts/stellar/` | Soroban contracts (`treasury-policy`, `rail-cctp`, `rail-layerzero`, `rail-axelar`) |
-| `contracts/external/` | Solidity (`OrbitraVault`, `ReferenceDeposit`, `OrbitraTestOFT`) |
-| `crates/` | domain, settlement reducer, rail clients, `orbitra-api`, `orbitra-indexer`, `orbitra-sdk`, `orbitra-agent` |
-| `packages/` | `@orbitra/generated-types`, `@orbitra/sdk` |
+| `contracts/external/` | Solidity (Tallyrail vault, `ReferenceDeposit`, Tallyrail test OFT) |
+| `crates/` | domain, settlement reducer, rail clients, `orbitra-api`, `orbitra-indexer`, `tallyrail-sdk`, `orbitra-agent` |
+| `packages/` | `@tallyrail/generated-types`, `@tallyrail/sdk` |
 | `apps/web/` | Next.js web console, docs portal and marketing site |
 | `migrations/`, `spec/`, `config/`, `scripts/`, `evidence/`, `docs/`, `examples/` | schema, canonical specs, runtime config, tooling, proofs, documentation, example clients |
 

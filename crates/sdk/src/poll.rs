@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::{
-    Client, Error, ErrorCode, Id, Intent, IntentPageRequest, IntentRequest, OrbitraError,
-    PageQuery, ReceiptOutcome, Status, Time, Transition, Transport,
+    Client, Error, ErrorCode, Id, Intent, IntentPageRequest, IntentRequest, PageQuery,
+    ReceiptOutcome, Status, TallyrailError, Time, Transition, Transport,
 };
 
 pub const POLL_FAST_INTERVAL_MS: u64 = 5_000;
@@ -36,7 +36,7 @@ pub struct PollSnapshot {
     pub elapsed_ms: u64,
     pub poll_count: u32,
     pub stop_reason: PollStopReason,
-    pub error: Option<OrbitraError>,
+    pub error: Option<TallyrailError>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -163,7 +163,7 @@ impl<'a, T: Transport, R: PollRuntime> IntentPoller<'a, T, R> {
         }
     }
 
-    pub fn poll_once(&mut self) -> Result<PollSnapshot, OrbitraError> {
+    pub fn poll_once(&mut self) -> Result<PollSnapshot, TallyrailError> {
         let now_ms = self.runtime.now_ms();
         let start_ms = *self.session_start_ms.get_or_insert(now_ms);
         let elapsed_ms = now_ms.saturating_sub(start_ms);
@@ -274,13 +274,13 @@ impl<'a, T: Transport, R: PollRuntime> IntentPoller<'a, T, R> {
         Ok(self.snapshot.clone())
     }
 
-    pub fn start(&mut self) -> Result<PollSnapshot, OrbitraError> {
+    pub fn start(&mut self) -> Result<PollSnapshot, TallyrailError> {
         self.manual_stopped = false;
         self.session_start_ms = Some(self.runtime.now_ms());
         self.run_loop()
     }
 
-    pub fn resume(&mut self) -> Result<PollSnapshot, OrbitraError> {
+    pub fn resume(&mut self) -> Result<PollSnapshot, TallyrailError> {
         self.manual_stopped = false;
         self.session_start_ms = Some(self.runtime.now_ms());
         self.snapshot.elapsed_ms = 0;
@@ -290,7 +290,7 @@ impl<'a, T: Transport, R: PollRuntime> IntentPoller<'a, T, R> {
         self.run_loop()
     }
 
-    fn run_loop(&mut self) -> Result<PollSnapshot, OrbitraError> {
+    fn run_loop(&mut self) -> Result<PollSnapshot, TallyrailError> {
         loop {
             if self.runtime.is_hidden() {
                 let elapsed = self
@@ -355,7 +355,7 @@ pub fn poll_intent<T: Transport, R: PollRuntime>(
     client: &Client<T>,
     options: PollOptions,
     runtime: R,
-) -> Result<PollSnapshot, OrbitraError> {
+) -> Result<PollSnapshot, TallyrailError> {
     let mut poller = IntentPoller::new(client, options, runtime);
     poller.start()
 }
@@ -363,7 +363,7 @@ pub fn poll_intent<T: Transport, R: PollRuntime>(
 pub fn poll_intent_default<T: Transport>(
     client: &Client<T>,
     intent_id: impl Into<Id>,
-) -> Result<PollSnapshot, OrbitraError> {
+) -> Result<PollSnapshot, TallyrailError> {
     poll_intent(client, PollOptions::new(intent_id), SystemPollRuntime)
 }
 
@@ -423,15 +423,15 @@ impl<V: Clone> IdempotencyGuard<V> {
         key: &str,
         canonical_body: &str,
         call: F,
-    ) -> Result<V, OrbitraError>
+    ) -> Result<V, TallyrailError>
     where
-        F: FnOnce(&str) -> Result<V, OrbitraError>,
+        F: FnOnce(&str) -> Result<V, TallyrailError>,
     {
         let body_hash = sha256_bytes(canonical_body.as_bytes());
         let map_key = (operation.to_owned(), key.to_owned());
         if let Some(existing) = self.records.get(&map_key) {
             if existing.body_hash != body_hash {
-                return Err(OrbitraError::new(
+                return Err(TallyrailError::new(
                     409,
                     Error {
                         code: ErrorCode::IdempotencyMismatch,

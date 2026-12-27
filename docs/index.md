@@ -11,7 +11,7 @@ Tallyrail is the policy-controlled, recoverable settlement layer for cross-chain
 
 1. Define an immutable spending policy on Stellar (`perIntent`, `daily`, `exposure`, `feeCap`, `minimum`).
 2. Approve an intent digest (`ORBITRA/INTENT/1`) and execute source dispatch.
-3. Verify destination delivery and execute `ReferenceDeposit.deposit` on Sepolia, or reclaim eligible funds from `OrbitraVault`.
+3. Verify destination delivery and execute `ReferenceDeposit.deposit` on Sepolia, or reclaim eligible funds from Tallyrail vault.
 
 ## Expected result
 
@@ -19,7 +19,7 @@ All postings balance in native atomic units without cross-asset valuation or hid
 
 ## Failure path
 
-If a destination deposit fails capacity checks, `OrbitraVault` retains 100% of the net claim in `RECOVERABLE`. The beneficiary can reclaim it; retrying the same amount cannot succeed.
+If a destination deposit fails capacity checks, Tallyrail vault retains 100% of the net claim in `RECOVERABLE`. The beneficiary can reclaim it; retrying the same amount cannot succeed.
 
 ## Related evidence
 

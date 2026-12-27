@@ -1,0 +1,12 @@
+{
+  "description": "Contracts a run used that are not in web-release.manifest.json.",
+  "runs": {
+    "Rejected deposit, then reclaim from the web app, intent 496b986f (RECLAIMED)": {
+      "0xf286092ebf32a2a49fd3fd17fd3a260cc5e9c451": "low-capacity test vault"
+    },
+    "Sepolia to Stellar, intent 4399e07c (1 USDC, COMPLETED with one manual step)": {
+      "0x8fe6b999dc680ccfdd5bf7eb0974218be2542daa": "Circle TokenMessengerV2, Sepolia",
+      "CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ": "Circle CctpForwarder, Stellar testnet"
+    }
+  }
+}

@@ -1906,15 +1906,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "orbitra"
-version = "0.1.0"
-dependencies = [
- "orbitra-sdk",
- "reqwest",
- "tokio",
-]
-
-[[package]]
 name = "orbitra-agent"
 version = "0.1.0"
 dependencies = [
@@ -2008,18 +1999,6 @@ dependencies = [
  "reqwest",
  "serde_json",
  "tokio",
-]
-
-[[package]]
-name = "orbitra-sdk"
-version = "0.1.0"
-dependencies = [
- "orbitra-agent",
- "orbitra-domain",
- "orbitra-rail-common",
- "reqwest",
- "stellar-strkey 0.0.13",
- "stellar-xdr",
 ]
 
 [[package]]
@@ -3221,6 +3200,27 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "tallyrail-example"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "tallyrail-sdk",
+ "tokio",
+]
+
+[[package]]
+name = "tallyrail-sdk"
+version = "0.1.0"
+dependencies = [
+ "orbitra-agent",
+ "orbitra-domain",
+ "orbitra-rail-common",
+ "reqwest",
+ "stellar-strkey 0.0.13",
+ "stellar-xdr",
 ]
 
 [[package]]

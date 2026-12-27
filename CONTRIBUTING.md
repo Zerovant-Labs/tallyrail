@@ -7,8 +7,8 @@ Run `bash scripts/doctor.sh` and `bash scripts/check-schema.sh` after cloning to
 - Verify frozen R2.1 schema and codegen parity whenever touching `spec/`, `packages/generated-types/`, or `crates/rail-common/`:
   `bash scripts/check-schema.sh`
 - Validate R3 OpenAPI extension (`docs/developers/openapi-r3.yaml`), TS/Rust SDKs, and R3 evidence validator:
-  `pnpm --filter @orbitra/sdk test`
-  `cargo test --offline -p orbitra-sdk -j 1`
+  `pnpm --filter @tallyrail/sdk test`
+  `cargo test --offline -p tallyrail-sdk -j 1`
   `node --test tests/e08/verify-evidence-r3.test.mjs`
 - Run PostgreSQL 17 RLS and restart-hydration checks:
   `bash scripts/test-db.sh`

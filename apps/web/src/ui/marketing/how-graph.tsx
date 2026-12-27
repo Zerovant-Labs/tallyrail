@@ -23,7 +23,7 @@ export function SettlementGraph({
       "The Soroban policy binds the exact intent digest, reserves the budget, enforces caps and consumes a single-use nonce.",
     rail: `${r.trust}. Required evidence: ${r.proof}.`,
     destination: isCctp
-      ? "OrbitraVault verifies the ORB1 hook and checks the ReferenceDeposit outcome."
+      ? "Tallyrail vault verifies the ORB1 hook and checks the ReferenceDeposit outcome."
       : "Destination credit requires independently observed delivery and token balance delta.",
     recovery: isCctp
       ? "Only the funded net claim can be retried or reclaimed: at once after a capacity rejection, otherwise 24 hours after funding. Source transfer stays final."
@@ -91,7 +91,7 @@ export function SettlementGraph({
           <span className="arrow">
             <Icon name="arrow" size={20} />
           </span>
-          {pathNode({ k: "destination", ico: "checkcircle", title: isCctp ? "OrbitraVault" : "Destination credit", sub: "Ethereum Sepolia" })}
+          {pathNode({ k: "destination", ico: "checkcircle", title: isCctp ? "Tallyrail vault" : "Destination credit", sub: "Ethereum Sepolia" })}
         </div>
         <div className="node-line" />
         {pathNode({ k: "recovery", ico: isCctp ? "recovery" : "checkcircle", title: isCctp ? "Retry or beneficiary reclaim" : "Final delivery", sub: isCctp ? "Reclaim: at once after a capacity rejection, else 24h" : "No vault claim for direct transfer" })}

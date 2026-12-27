@@ -102,11 +102,11 @@ pub struct HttpResponse {
 pub type BinaryResponse = (u16, Vec<u8>);
 
 pub trait Transport {
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError>;
+    fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError>;
 
     /// Binary reply for document downloads. `HttpResponse` is text, so a transport must opt in.
-    fn send_bytes(&self, _request: HttpRequest) -> Result<BinaryResponse, OrbitraError> {
-        Err(OrbitraError::invalid_request(
+    fn send_bytes(&self, _request: HttpRequest) -> Result<BinaryResponse, TallyrailError> {
+        Err(TallyrailError::invalid_request(
             "Transport does not support binary downloads.",
         ))
     }
@@ -145,15 +145,15 @@ impl SandboxTransport {
 }
 
 impl Transport for SandboxTransport {
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         let Some(path) = request.url.strip_prefix(Self::HOST_PREFIX) else {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Sandbox refuses non-sandbox URLs.",
             ));
         };
         let lower = path.to_ascii_lowercase();
         if lower.contains("sign") || lower.contains("wallet") || lower.contains("rpc") {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Sandbox has no signing, wallet or RPC access.",
             ));
         }
@@ -162,7 +162,7 @@ impl Transport for SandboxTransport {
             .keys()
             .any(|k| k.eq_ignore_ascii_case("authorization"))
         {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Sandbox refuses real credentials.",
             ));
         }
@@ -172,45 +172,45 @@ impl Transport for SandboxTransport {
         self.fixtures
             .get(&(format!("{:?}", request.method), path.to_owned()))
             .cloned()
-            .ok_or_else(|| OrbitraError::invalid_request("No sandbox fixture for request."))
+            .ok_or_else(|| TallyrailError::invalid_request("No sandbox fixture for request."))
     }
 }
 
 impl<T: Transport + ?Sized> Transport for &T {
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         (*self).send(request)
     }
-    fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, OrbitraError> {
+    fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, TallyrailError> {
         (*self).send_bytes(request)
     }
 }
 
 impl<T: Transport + ?Sized> Transport for Box<T> {
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         (**self).send(request)
     }
-    fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, OrbitraError> {
+    fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, TallyrailError> {
         (**self).send_bytes(request)
     }
 }
 
 impl<T: Transport + ?Sized> Transport for std::sync::Arc<T> {
-    fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+    fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
         (**self).send(request)
     }
-    fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, OrbitraError> {
+    fn send_bytes(&self, request: HttpRequest) -> Result<BinaryResponse, TallyrailError> {
         (**self).send_bytes(request)
     }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct OrbitraError {
+pub struct TallyrailError {
     pub status: u16,
     pub error: Error,
     pub retry_after_secs: Option<u64>,
 }
 
-impl OrbitraError {
+impl TallyrailError {
     pub fn new(status: u16, error: Error) -> Self {
         Self {
             status,
@@ -277,7 +277,7 @@ impl OrbitraError {
     }
 }
 
-impl From<DomainError> for OrbitraError {
+impl From<DomainError> for TallyrailError {
     fn from(err: DomainError) -> Self {
         match err {
             DomainError::Unavailable => Self::unavailable("Tallyrail dependency is unavailable."),
@@ -285,7 +285,7 @@ impl From<DomainError> for OrbitraError {
     }
 }
 
-impl fmt::Display for OrbitraError {
+impl fmt::Display for TallyrailError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
@@ -295,7 +295,7 @@ impl fmt::Display for OrbitraError {
     }
 }
 
-impl std::error::Error for OrbitraError {}
+impl std::error::Error for TallyrailError {}
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Response<T> {
@@ -588,23 +588,25 @@ fn is_loopback_host(host: &str) -> bool {
     lower == "localhost" || lower == "127.0.0.1" || lower == "[::1]"
 }
 
-fn parse_origin(raw: &str) -> Result<ParsedOrigin, OrbitraError> {
+fn parse_origin(raw: &str) -> Result<ParsedOrigin, TallyrailError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
-        return Err(OrbitraError::invalid_request("base_url must not be empty."));
+        return Err(TallyrailError::invalid_request(
+            "base_url must not be empty.",
+        ));
     }
     let (scheme, rest) = if let Some(r) = trimmed.strip_prefix("https://") {
         ("https".to_owned(), r)
     } else if let Some(r) = trimmed.strip_prefix("http://") {
         ("http".to_owned(), r)
     } else {
-        return Err(OrbitraError::invalid_request(
+        return Err(TallyrailError::invalid_request(
             "base_url must use https:// or loopback http://.",
         ));
     };
 
     if rest.contains('?') || rest.contains('#') {
-        return Err(OrbitraError::invalid_request(
+        return Err(TallyrailError::invalid_request(
             "base_url must not include query or fragment.",
         ));
     }
@@ -615,7 +617,7 @@ fn parse_origin(raw: &str) -> Result<ParsedOrigin, OrbitraError> {
     };
 
     if authority.is_empty() || authority.contains('@') {
-        return Err(OrbitraError::invalid_request(
+        return Err(TallyrailError::invalid_request(
             "base_url authority is invalid or contains credentials.",
         ));
     }
@@ -623,10 +625,10 @@ fn parse_origin(raw: &str) -> Result<ParsedOrigin, OrbitraError> {
     let (host, port) = if authority.starts_with('[') {
         let close = authority
             .find(']')
-            .ok_or_else(|| OrbitraError::invalid_request("Invalid IPv6 host in base_url."))?;
+            .ok_or_else(|| TallyrailError::invalid_request("Invalid IPv6 host in base_url."))?;
         let host_part = &authority[..=close];
         if host_part != "[::1]" && scheme == "http" {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "http:// is allowed only for loopback hosts.",
             ));
         }
@@ -636,26 +638,26 @@ fn parse_origin(raw: &str) -> Result<ParsedOrigin, OrbitraError> {
         } else if let Some(p_str) = after.strip_prefix(':') {
             let p: u16 = p_str
                 .parse()
-                .map_err(|_| OrbitraError::invalid_request("Invalid port in base_url."))?;
+                .map_err(|_| TallyrailError::invalid_request("Invalid port in base_url."))?;
             if p == 0 {
-                return Err(OrbitraError::invalid_request("Port cannot be zero."));
+                return Err(TallyrailError::invalid_request("Port cannot be zero."));
             }
             Some(p)
         } else {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Invalid authority in base_url.",
             ));
         };
         (host_part.to_ascii_lowercase(), port)
     } else if let Some((h, p_str)) = authority.rsplit_once(':') {
         if h.is_empty() || h.contains(':') {
-            return Err(OrbitraError::invalid_request("Invalid host in base_url."));
+            return Err(TallyrailError::invalid_request("Invalid host in base_url."));
         }
         let p: u16 = p_str
             .parse()
-            .map_err(|_| OrbitraError::invalid_request("Invalid port in base_url."))?;
+            .map_err(|_| TallyrailError::invalid_request("Invalid port in base_url."))?;
         if p == 0 {
-            return Err(OrbitraError::invalid_request("Port cannot be zero."));
+            return Err(TallyrailError::invalid_request("Port cannot be zero."));
         }
         (h.to_ascii_lowercase(), Some(p))
     } else {
@@ -663,11 +665,11 @@ fn parse_origin(raw: &str) -> Result<ParsedOrigin, OrbitraError> {
     };
 
     if host.is_empty() || host.chars().any(|c| c.is_whitespace()) {
-        return Err(OrbitraError::invalid_request("Invalid host in base_url."));
+        return Err(TallyrailError::invalid_request("Invalid host in base_url."));
     }
 
     if scheme == "http" && !is_loopback_host(&host) {
-        return Err(OrbitraError::invalid_request(
+        return Err(TallyrailError::invalid_request(
             "base_url must use HTTPS except on loopback hosts.",
         ));
     }
@@ -681,7 +683,7 @@ fn parse_origin(raw: &str) -> Result<ParsedOrigin, OrbitraError> {
     })
 }
 
-fn validate_path_segment(name: &str, value: &str) -> Result<String, OrbitraError> {
+fn validate_path_segment(name: &str, value: &str) -> Result<String, TallyrailError> {
     if value.is_empty()
         || value == "."
         || value == ".."
@@ -691,7 +693,7 @@ fn validate_path_segment(name: &str, value: &str) -> Result<String, OrbitraError
         || value.contains('?')
         || value.contains('#')
     {
-        return Err(OrbitraError::invalid_request(format!(
+        return Err(TallyrailError::invalid_request(format!(
             "Invalid path parameter: {name}"
         )));
     }
@@ -771,18 +773,18 @@ pub struct Client<T: Transport> {
 }
 
 impl<T: Transport> Client<T> {
-    pub fn new(base_url: impl Into<String>, transport: T) -> Result<Self, OrbitraError> {
+    pub fn new(base_url: impl Into<String>, transport: T) -> Result<Self, TallyrailError> {
         Self::with_config(ClientConfig::new(base_url), transport)
     }
 
-    pub fn with_config(config: ClientConfig, transport: T) -> Result<Self, OrbitraError> {
+    pub fn with_config(config: ClientConfig, transport: T) -> Result<Self, TallyrailError> {
         if config.timeout_ms == 0 {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "timeout_ms must be positive.",
             ));
         }
         if config.max_get_retries > MAX_GET_RETRIES {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "max_get_retries cannot exceed 2.",
             ));
         }
@@ -790,7 +792,7 @@ impl<T: Transport> Client<T> {
         if let Some(origin) = config.origin.as_deref() {
             let expected = parse_origin(origin)?;
             if base.origin_key() != expected.origin_key() {
-                return Err(OrbitraError::invalid_request(
+                return Err(TallyrailError::invalid_request(
                     "base_url must be same-origin with configured origin.",
                 ));
             }
@@ -810,19 +812,19 @@ impl<T: Transport> Client<T> {
         self
     }
 
-    pub fn with_origin(self, origin: impl Into<String>) -> Result<Self, OrbitraError> {
+    pub fn with_origin(self, origin: impl Into<String>) -> Result<Self, TallyrailError> {
         let expected = parse_origin(&origin.into())?;
         if self.base.origin_key() != expected.origin_key() {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "base_url must be same-origin with configured origin.",
             ));
         }
         Ok(self)
     }
 
-    pub fn with_timeout_ms(mut self, timeout_ms: u64) -> Result<Self, OrbitraError> {
+    pub fn with_timeout_ms(mut self, timeout_ms: u64) -> Result<Self, TallyrailError> {
         if timeout_ms == 0 {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "timeout_ms must be positive.",
             ));
         }
@@ -830,9 +832,9 @@ impl<T: Transport> Client<T> {
         Ok(self)
     }
 
-    pub fn with_max_get_retries(mut self, max_retries: u8) -> Result<Self, OrbitraError> {
+    pub fn with_max_get_retries(mut self, max_retries: u8) -> Result<Self, TallyrailError> {
         if max_retries > MAX_GET_RETRIES {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "max_get_retries cannot exceed 2.",
             ));
         }
@@ -869,7 +871,7 @@ impl<T: Transport> Client<T> {
         mutation_headers: Option<&MutationHeaders>,
         body: Option<String>,
         allow_ready_degraded: bool,
-    ) -> Result<HttpResponse, OrbitraError> {
+    ) -> Result<HttpResponse, TallyrailError> {
         let url = self.base.render_url(path, query);
         let mut headers = BTreeMap::new();
         headers.insert("Accept".to_owned(), "application/json".to_owned());
@@ -883,7 +885,7 @@ impl<T: Transport> Client<T> {
                 .or(self.csrf.as_deref())
                 .filter(|v| !v.is_empty())
                 .ok_or_else(|| {
-                    OrbitraError::invalid_request("Mutation requires X-Orbitra-CSRF header.")
+                    TallyrailError::invalid_request("Mutation requires X-Orbitra-CSRF header.")
                 })?;
             let idempotency_key = mh
                 .idempotency_key
@@ -926,7 +928,9 @@ impl<T: Transport> Client<T> {
                             continue;
                         }
                     }
-                    return Err(OrbitraError::new(status, parsed_err).with_retry_after(retry_after));
+                    return Err(
+                        TallyrailError::new(status, parsed_err).with_retry_after(retry_after)
+                    );
                 }
                 Err(err) => {
                     if method == HttpMethod::Get && attempt < max_retries && err.error.retryable {
@@ -940,7 +944,7 @@ impl<T: Transport> Client<T> {
             }
         }
 
-        Err(OrbitraError::unavailable(
+        Err(TallyrailError::unavailable(
             "Exhausted Tallyrail SDK retries.",
         ))
     }
@@ -956,7 +960,7 @@ impl<T: Transport> Client<T> {
         pairs
     }
 
-    pub fn health(&self) -> Result<Response<HealthResponse>, OrbitraError> {
+    pub fn health(&self) -> Result<Response<HealthResponse>, TallyrailError> {
         let res = self.execute_raw(HttpMethod::Get, "/healthz", &[], None, None, false)?;
         let body = json::decode_health_response(&res.body)?;
         Ok(Response {
@@ -965,7 +969,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn ready(&self) -> Result<Response<HealthResponse>, OrbitraError> {
+    pub fn ready(&self) -> Result<Response<HealthResponse>, TallyrailError> {
         let res = self.execute_raw(HttpMethod::Get, "/readyz", &[], None, None, true)?;
         let body = json::decode_health_response(&res.body)?;
         Ok(Response {
@@ -974,7 +978,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn capabilities(&self) -> Result<Response<Capabilities>, OrbitraError> {
+    pub fn capabilities(&self) -> Result<Response<Capabilities>, TallyrailError> {
         let res = self.execute_raw(
             HttpMethod::Get,
             "/api/v1/capabilities",
@@ -990,7 +994,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn networks(&self, query: PageQuery) -> Result<Response<NetworkPage>, OrbitraError> {
+    pub fn networks(&self, query: PageQuery) -> Result<Response<NetworkPage>, TallyrailError> {
         let q = Self::page_query_pairs(&query);
         let res = self.execute_raw(HttpMethod::Get, "/api/v1/networks", &q, None, None, false)?;
         let body = json::decode_network_page(&res.body)?;
@@ -1000,7 +1004,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn assets(&self, query: PageQuery) -> Result<Response<AssetPage>, OrbitraError> {
+    pub fn assets(&self, query: PageQuery) -> Result<Response<AssetPage>, TallyrailError> {
         let q = Self::page_query_pairs(&query);
         let res = self.execute_raw(HttpMethod::Get, "/api/v1/assets", &q, None, None, false)?;
         let body = json::decode_asset_page(&res.body)?;
@@ -1010,7 +1014,10 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn routes(&self, query: PageQuery) -> Result<Response<RouteCapabilityPage>, OrbitraError> {
+    pub fn routes(
+        &self,
+        query: PageQuery,
+    ) -> Result<Response<RouteCapabilityPage>, TallyrailError> {
         let q = Self::page_query_pairs(&query);
         let res = self.execute_raw(HttpMethod::Get, "/api/v1/routes", &q, None, None, false)?;
         let body = json::decode_route_capability_page(&res.body)?;
@@ -1020,7 +1027,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn challenge(&self, req: ChallengeRequest) -> Result<Response<Challenge>, OrbitraError> {
+    pub fn challenge(&self, req: ChallengeRequest) -> Result<Response<Challenge>, TallyrailError> {
         let raw = json::encode_challenge_request(&req);
         let res = self.execute_raw(
             HttpMethod::Post,
@@ -1037,7 +1044,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn verify(&self, req: Verify) -> Result<Response<Identity>, OrbitraError> {
+    pub fn verify(&self, req: Verify) -> Result<Response<Identity>, TallyrailError> {
         let raw = json::encode_verify(&req);
         let res = self.execute_raw(
             HttpMethod::Post,
@@ -1054,7 +1061,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn logout(&self, req: LogoutRequest) -> Result<Response<Ack>, OrbitraError> {
+    pub fn logout(&self, req: LogoutRequest) -> Result<Response<Ack>, TallyrailError> {
         let res = self.execute_raw(
             HttpMethod::Post,
             "/api/v1/auth/logout",
@@ -1070,7 +1077,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn me(&self) -> Result<Response<Identity>, OrbitraError> {
+    pub fn me(&self) -> Result<Response<Identity>, TallyrailError> {
         let res = self.execute_raw(HttpMethod::Get, "/api/v1/me", &[], None, None, false)?;
         let body = json::decode_identity(&res.body)?;
         Ok(Response {
@@ -1079,7 +1086,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn treasuries(&self, query: PageQuery) -> Result<Response<TreasuryPage>, OrbitraError> {
+    pub fn treasuries(&self, query: PageQuery) -> Result<Response<TreasuryPage>, TallyrailError> {
         let q = Self::page_query_pairs(&query);
         let res = self.execute_raw(HttpMethod::Get, "/api/v1/treasuries", &q, None, None, false)?;
         let body = json::decode_treasury_page(&res.body)?;
@@ -1092,7 +1099,7 @@ impl<T: Transport> Client<T> {
     pub fn create_treasury(
         &self,
         req: CreateTreasuryRequest,
-    ) -> Result<Response<Prepared>, OrbitraError> {
+    ) -> Result<Response<Prepared>, TallyrailError> {
         let raw = json::encode_create_treasury(&req.body);
         let res = self.execute_raw(
             HttpMethod::Post,
@@ -1109,7 +1116,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn treasury(&self, req: TreasuryRequest) -> Result<Response<Treasury>, OrbitraError> {
+    pub fn treasury(&self, req: TreasuryRequest) -> Result<Response<Treasury>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}");
         let res = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -1123,7 +1130,7 @@ impl<T: Transport> Client<T> {
     pub fn accounts(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<AccountBindingPage>, OrbitraError> {
+    ) -> Result<Response<AccountBindingPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/accounts");
         let q = Self::page_query_pairs(&req.query);
@@ -1138,7 +1145,7 @@ impl<T: Transport> Client<T> {
     pub fn link_account(
         &self,
         req: LinkAccountRequest,
-    ) -> Result<Response<AccountBinding>, OrbitraError> {
+    ) -> Result<Response<AccountBinding>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/accounts");
         let raw = json::encode_bind(&req.body);
@@ -1160,7 +1167,7 @@ impl<T: Transport> Client<T> {
     pub fn balances(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<BalancePage>, OrbitraError> {
+    ) -> Result<Response<BalancePage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/balances");
         let q = Self::page_query_pairs(&req.query);
@@ -1175,7 +1182,7 @@ impl<T: Transport> Client<T> {
     pub fn policies(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<PolicyVersionPage>, OrbitraError> {
+    ) -> Result<Response<PolicyVersionPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/policies");
         let q = Self::page_query_pairs(&req.query);
@@ -1190,7 +1197,7 @@ impl<T: Transport> Client<T> {
     pub fn create_policy(
         &self,
         req: CreatePolicyRequest,
-    ) -> Result<Response<PolicyVersion>, OrbitraError> {
+    ) -> Result<Response<PolicyVersion>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/policies");
         let raw = json::encode_new_policy(&req.body);
@@ -1209,7 +1216,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn policy(&self, req: PolicyRequest) -> Result<Response<PolicyVersion>, OrbitraError> {
+    pub fn policy(&self, req: PolicyRequest) -> Result<Response<PolicyVersion>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let pid = validate_path_segment("policyId", &req.policy_id)?;
         let path = format!("/api/v1/treasuries/{tid}/policies/{pid}");
@@ -1221,7 +1228,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn simulate(&self, req: SimulateRequest) -> Result<Response<Decision>, OrbitraError> {
+    pub fn simulate(&self, req: SimulateRequest) -> Result<Response<Decision>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let pid = validate_path_segment("policyId", &req.policy_id)?;
         let path = format!("/api/v1/treasuries/{tid}/policies/{pid}/simulate");
@@ -1234,7 +1241,10 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn activate(&self, req: PolicyConfirmRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn activate(
+        &self,
+        req: PolicyConfirmRequest,
+    ) -> Result<Response<Prepared>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let pid = validate_path_segment("policyId", &req.policy_id)?;
         let path = format!("/api/v1/treasuries/{tid}/policies/{pid}/activate");
@@ -1257,7 +1267,7 @@ impl<T: Transport> Client<T> {
     pub fn revoke_policy(
         &self,
         req: PolicyConfirmRequest,
-    ) -> Result<Response<Prepared>, OrbitraError> {
+    ) -> Result<Response<Prepared>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let pid = validate_path_segment("policyId", &req.policy_id)?;
         let path = format!("/api/v1/treasuries/{tid}/policies/{pid}/revoke");
@@ -1280,7 +1290,7 @@ impl<T: Transport> Client<T> {
     pub fn delegations(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<DelegationPage>, OrbitraError> {
+    ) -> Result<Response<DelegationPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/delegations");
         let q = Self::page_query_pairs(&req.query);
@@ -1292,7 +1302,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn delegate(&self, req: DelegateRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn delegate(&self, req: DelegateRequest) -> Result<Response<Prepared>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/delegations");
         let raw = json::encode_new_delegation(&req.body);
@@ -1314,7 +1324,7 @@ impl<T: Transport> Client<T> {
     pub fn revoke_delegation(
         &self,
         req: RevokeDelegationRequest,
-    ) -> Result<Response<Prepared>, OrbitraError> {
+    ) -> Result<Response<Prepared>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let did = validate_path_segment("delegationId", &req.delegation_id)?;
         let path = format!("/api/v1/treasuries/{tid}/delegations/{did}/revoke");
@@ -1334,7 +1344,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn quote(&self, req: RequestQuote) -> Result<Response<Quote>, OrbitraError> {
+    pub fn quote(&self, req: RequestQuote) -> Result<Response<Quote>, TallyrailError> {
         let raw = json::encode_quote_request(&req.body);
         let res = self.execute_raw(
             HttpMethod::Post,
@@ -1351,7 +1361,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn intents(&self, req: IntentsRequest) -> Result<Response<IntentPage>, OrbitraError> {
+    pub fn intents(&self, req: IntentsRequest) -> Result<Response<IntentPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/intents");
         let mut q = Vec::new();
@@ -1375,7 +1385,7 @@ impl<T: Transport> Client<T> {
     pub fn create_intent(
         &self,
         req: CreateIntentRequest,
-    ) -> Result<Response<Intent>, OrbitraError> {
+    ) -> Result<Response<Intent>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/intents");
         let raw = json::encode_new_intent(&req.body);
@@ -1394,7 +1404,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn intent(&self, req: IntentRequest) -> Result<Response<Intent>, OrbitraError> {
+    pub fn intent(&self, req: IntentRequest) -> Result<Response<Intent>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}");
         let res = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -1408,7 +1418,7 @@ impl<T: Transport> Client<T> {
     pub fn timeline(
         &self,
         req: IntentPageRequest,
-    ) -> Result<Response<TransitionPage>, OrbitraError> {
+    ) -> Result<Response<TransitionPage>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/timeline");
         let q = Self::page_query_pairs(&req.query);
@@ -1420,7 +1430,10 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn evaluate(&self, req: IntentConfirmRequest) -> Result<Response<Decision>, OrbitraError> {
+    pub fn evaluate(
+        &self,
+        req: IntentConfirmRequest,
+    ) -> Result<Response<Decision>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/evaluate");
         let raw = json::encode_confirm(&req.body);
@@ -1439,7 +1452,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn approve(&self, req: ApproveRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn approve(&self, req: ApproveRequest) -> Result<Response<Prepared>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/approvals");
         let raw = json::encode_approval_request(&req.body);
@@ -1458,7 +1471,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn prepare(&self, req: PrepareRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn prepare(&self, req: PrepareRequest) -> Result<Response<Prepared>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/prepare");
         let raw = json::encode_prepare(&req.body);
@@ -1477,7 +1490,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn submit(&self, req: SubmitRequest) -> Result<Response<Ack>, OrbitraError> {
+    pub fn submit(&self, req: SubmitRequest) -> Result<Response<Ack>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/submit");
         let raw = json::encode_submit(&req.body);
@@ -1496,7 +1509,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn cancel(&self, req: CancelRequest) -> Result<Response<Ack>, OrbitraError> {
+    pub fn cancel(&self, req: CancelRequest) -> Result<Response<Ack>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/cancel");
         let raw = json::encode_reason(&req.body);
@@ -1515,7 +1528,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn receipt(&self, req: IntentRequest) -> Result<Response<ReceiptOutcome>, OrbitraError> {
+    pub fn receipt(&self, req: IntentRequest) -> Result<Response<ReceiptOutcome>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/receipt");
         let res = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -1530,7 +1543,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn recovery(&self, req: IntentRequest) -> Result<Response<Recovery>, OrbitraError> {
+    pub fn recovery(&self, req: IntentRequest) -> Result<Response<Recovery>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/recovery");
         let res = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;
@@ -1541,7 +1554,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn retry(&self, req: IntentConfirmRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn retry(&self, req: IntentConfirmRequest) -> Result<Response<Prepared>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/retry");
         let raw = json::encode_confirm(&req.body);
@@ -1560,7 +1573,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn reclaim(&self, req: IntentConfirmRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn reclaim(&self, req: IntentConfirmRequest) -> Result<Response<Prepared>, TallyrailError> {
         let iid = validate_path_segment("intentId", &req.intent_id)?;
         let path = format!("/api/v1/intents/{iid}/reclaim");
         let raw = json::encode_confirm(&req.body);
@@ -1582,7 +1595,7 @@ impl<T: Transport> Client<T> {
     pub fn ledger(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<LedgerEntryPage>, OrbitraError> {
+    ) -> Result<Response<LedgerEntryPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/ledger");
         let q = Self::page_query_pairs(&req.query);
@@ -1597,7 +1610,7 @@ impl<T: Transport> Client<T> {
     pub fn audit(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<AuditEventPage>, OrbitraError> {
+    ) -> Result<Response<AuditEventPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/audit-events");
         let q = Self::page_query_pairs(&req.query);
@@ -1613,7 +1626,7 @@ impl<T: Transport> Client<T> {
     pub fn incidents(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<IncidentPage>, OrbitraError> {
+    ) -> Result<Response<IncidentPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/incidents");
         let q = Self::page_query_pairs(&req.query);
@@ -1625,7 +1638,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn reports(&self, req: TreasuryPageRequest) -> Result<Response<Report>, OrbitraError> {
+    pub fn reports(&self, req: TreasuryPageRequest) -> Result<Response<Report>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/reports");
         let q = Self::page_query_pairs(&req.query);
@@ -1640,7 +1653,7 @@ impl<T: Transport> Client<T> {
     pub fn proposals(
         &self,
         req: TreasuryPageRequest,
-    ) -> Result<Response<AgentProposalPage>, OrbitraError> {
+    ) -> Result<Response<AgentProposalPage>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/agent-proposals");
         let q = Self::page_query_pairs(&req.query);
@@ -1652,7 +1665,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn propose(&self, req: ProposeRequest) -> Result<Response<AgentProposal>, OrbitraError> {
+    pub fn propose(&self, req: ProposeRequest) -> Result<Response<AgentProposal>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/agent-proposals");
         let raw = json::encode_plan_request(&req.body);
@@ -1671,7 +1684,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn pause(&self, req: TreasuryConfirmRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn pause(&self, req: TreasuryConfirmRequest) -> Result<Response<Prepared>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/pause");
         let raw = json::encode_confirm(&req.body);
@@ -1690,7 +1703,10 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn resume(&self, req: TreasuryConfirmRequest) -> Result<Response<Prepared>, OrbitraError> {
+    pub fn resume(
+        &self,
+        req: TreasuryConfirmRequest,
+    ) -> Result<Response<Prepared>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let path = format!("/api/v1/treasuries/{tid}/resume");
         let raw = json::encode_confirm(&req.body);
@@ -1709,7 +1725,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn unlink(&self, req: UnlinkRequest) -> Result<Response<Ack>, OrbitraError> {
+    pub fn unlink(&self, req: UnlinkRequest) -> Result<Response<Ack>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let aid = validate_path_segment("accountId", &req.account_id)?;
         let path = format!("/api/v1/treasuries/{tid}/accounts/{aid}");
@@ -1732,7 +1748,7 @@ impl<T: Transport> Client<T> {
     pub fn record_transaction(
         &self,
         req: RecordTransactionRequest,
-    ) -> Result<Response<Ack>, OrbitraError> {
+    ) -> Result<Response<Ack>, TallyrailError> {
         let pid = validate_path_segment("preparationId", &req.preparation_id)?;
         let path = format!("/api/v1/preparations/{pid}/transactions");
         let raw = json::encode_submit(&req.body);
@@ -1879,13 +1895,13 @@ pub mod json {
         Object(BTreeMap<String, Value>),
     }
 
-    pub fn parse(input: &str) -> Result<Value, OrbitraError> {
+    pub fn parse(input: &str) -> Result<Value, TallyrailError> {
         let bytes = input.as_bytes();
         let mut idx = 0usize;
         let val = parse_value(bytes, &mut idx, 0)?;
         skip_ws(bytes, &mut idx);
         if idx != bytes.len() {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Trailing characters in JSON.",
             ));
         }
@@ -1898,15 +1914,15 @@ pub mod json {
         }
     }
 
-    fn parse_value(bytes: &[u8], idx: &mut usize, depth: usize) -> Result<Value, OrbitraError> {
+    fn parse_value(bytes: &[u8], idx: &mut usize, depth: usize) -> Result<Value, TallyrailError> {
         if depth > 64 {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "JSON nesting limit exceeded.",
             ));
         }
         skip_ws(bytes, idx);
         if *idx >= bytes.len() {
-            return Err(OrbitraError::invalid_request("Unexpected end of JSON."));
+            return Err(TallyrailError::invalid_request("Unexpected end of JSON."));
         }
         match bytes[*idx] {
             b'n' => {
@@ -1914,7 +1930,7 @@ pub mod json {
                     *idx += 4;
                     Ok(Value::Null)
                 } else {
-                    Err(OrbitraError::invalid_request("Invalid literal in JSON."))
+                    Err(TallyrailError::invalid_request("Invalid literal in JSON."))
                 }
             }
             b't' => {
@@ -1922,7 +1938,7 @@ pub mod json {
                     *idx += 4;
                     Ok(Value::Bool(true))
                 } else {
-                    Err(OrbitraError::invalid_request("Invalid literal in JSON."))
+                    Err(TallyrailError::invalid_request("Invalid literal in JSON."))
                 }
             }
             b'f' => {
@@ -1930,7 +1946,7 @@ pub mod json {
                     *idx += 5;
                     Ok(Value::Bool(false))
                 } else {
-                    Err(OrbitraError::invalid_request("Invalid literal in JSON."))
+                    Err(TallyrailError::invalid_request("Invalid literal in JSON."))
                 }
             }
             b'"' => Ok(Value::Str(parse_string(bytes, idx)?)),
@@ -1946,7 +1962,7 @@ pub mod json {
                     items.push(parse_value(bytes, idx, depth + 1)?);
                     skip_ws(bytes, idx);
                     if *idx >= bytes.len() {
-                        return Err(OrbitraError::invalid_request("Unterminated JSON array."));
+                        return Err(TallyrailError::invalid_request("Unterminated JSON array."));
                     }
                     match bytes[*idx] {
                         b',' => {
@@ -1957,7 +1973,7 @@ pub mod json {
                             break;
                         }
                         _ => {
-                            return Err(OrbitraError::invalid_request(
+                            return Err(TallyrailError::invalid_request(
                                 "Invalid JSON array separator.",
                             ))
                         }
@@ -1976,23 +1992,23 @@ pub mod json {
                 loop {
                     skip_ws(bytes, idx);
                     if *idx >= bytes.len() || bytes[*idx] != b'"' {
-                        return Err(OrbitraError::invalid_request("Expected JSON object key."));
+                        return Err(TallyrailError::invalid_request("Expected JSON object key."));
                     }
                     let key = parse_string(bytes, idx)?;
                     skip_ws(bytes, idx);
                     if *idx >= bytes.len() || bytes[*idx] != b':' {
-                        return Err(OrbitraError::invalid_request(
+                        return Err(TallyrailError::invalid_request(
                             "Expected ':' after JSON key.",
                         ));
                     }
                     *idx += 1;
                     let val = parse_value(bytes, idx, depth + 1)?;
                     if map.insert(key, val).is_some() {
-                        return Err(OrbitraError::invalid_request("Duplicate JSON key."));
+                        return Err(TallyrailError::invalid_request("Duplicate JSON key."));
                     }
                     skip_ws(bytes, idx);
                     if *idx >= bytes.len() {
-                        return Err(OrbitraError::invalid_request("Unterminated JSON object."));
+                        return Err(TallyrailError::invalid_request("Unterminated JSON object."));
                     }
                     match bytes[*idx] {
                         b',' => {
@@ -2003,7 +2019,7 @@ pub mod json {
                             break;
                         }
                         _ => {
-                            return Err(OrbitraError::invalid_request(
+                            return Err(TallyrailError::invalid_request(
                                 "Invalid JSON object separator.",
                             ))
                         }
@@ -2012,17 +2028,17 @@ pub mod json {
                 Ok(Value::Object(map))
             }
             b'-' | b'0'..=b'9' => parse_int(bytes, idx),
-            _ => Err(OrbitraError::invalid_request("Unexpected token in JSON.")),
+            _ => Err(TallyrailError::invalid_request("Unexpected token in JSON.")),
         }
     }
 
-    fn parse_int(bytes: &[u8], idx: &mut usize) -> Result<Value, OrbitraError> {
+    fn parse_int(bytes: &[u8], idx: &mut usize) -> Result<Value, TallyrailError> {
         let start = *idx;
         if bytes[*idx] == b'-' {
             *idx += 1;
         }
         if *idx >= bytes.len() {
-            return Err(OrbitraError::invalid_request("Invalid JSON number."));
+            return Err(TallyrailError::invalid_request("Invalid JSON number."));
         }
         if bytes[*idx] == b'0' {
             *idx += 1;
@@ -2031,22 +2047,22 @@ pub mod json {
                 *idx += 1;
             }
         } else {
-            return Err(OrbitraError::invalid_request("Invalid JSON number."));
+            return Err(TallyrailError::invalid_request("Invalid JSON number."));
         }
         if *idx < bytes.len() && matches!(bytes[*idx], b'.' | b'e' | b'E') {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Fractional or exponential JSON numbers are unsupported.",
             ));
         }
         let s = std::str::from_utf8(&bytes[start..*idx])
-            .map_err(|_| OrbitraError::invalid_request("Invalid UTF-8 in JSON number."))?;
+            .map_err(|_| TallyrailError::invalid_request("Invalid UTF-8 in JSON number."))?;
         let n = s
             .parse::<i64>()
-            .map_err(|_| OrbitraError::invalid_request("JSON integer out of range."))?;
+            .map_err(|_| TallyrailError::invalid_request("JSON integer out of range."))?;
         Ok(Value::Int(n))
     }
 
-    fn parse_string(bytes: &[u8], idx: &mut usize) -> Result<String, OrbitraError> {
+    fn parse_string(bytes: &[u8], idx: &mut usize) -> Result<String, TallyrailError> {
         *idx += 1;
         let mut out = String::new();
         while *idx < bytes.len() {
@@ -2056,14 +2072,14 @@ pub mod json {
                 return Ok(out);
             }
             if b < 0x20 {
-                return Err(OrbitraError::invalid_request(
+                return Err(TallyrailError::invalid_request(
                     "Unescaped control char in JSON.",
                 ));
             }
             if b == b'\\' {
                 *idx += 1;
                 if *idx >= bytes.len() {
-                    return Err(OrbitraError::invalid_request("Incomplete JSON escape."));
+                    return Err(TallyrailError::invalid_request("Incomplete JSON escape."));
                 }
                 match bytes[*idx] {
                     b'"' => out.push('"'),
@@ -2079,58 +2095,59 @@ pub mod json {
                         let code = parse_hex4(bytes, idx)?;
                         if (0xD800..=0xDBFF).contains(&code) {
                             if *idx + 2 > bytes.len() || &bytes[*idx..*idx + 2] != b"\\u" {
-                                return Err(OrbitraError::invalid_request(
+                                return Err(TallyrailError::invalid_request(
                                     "Unpaired high surrogate in JSON string.",
                                 ));
                             }
                             *idx += 2;
                             let low = parse_hex4(bytes, idx)?;
                             if !(0xDC00..=0xDFFF).contains(&low) {
-                                return Err(OrbitraError::invalid_request(
+                                return Err(TallyrailError::invalid_request(
                                     "Invalid low surrogate in JSON string.",
                                 ));
                             }
                             let cp = 0x10000
                                 + (((u32::from(code) - 0xD800) << 10) | (u32::from(low) - 0xDC00));
                             let ch = char::from_u32(cp).ok_or_else(|| {
-                                OrbitraError::invalid_request("Invalid Unicode scalar in JSON.")
+                                TallyrailError::invalid_request("Invalid Unicode scalar in JSON.")
                             })?;
                             out.push(ch);
                         } else {
                             let ch = char::from_u32(u32::from(code)).ok_or_else(|| {
-                                OrbitraError::invalid_request("Invalid Unicode scalar in JSON.")
+                                TallyrailError::invalid_request("Invalid Unicode scalar in JSON.")
                             })?;
                             out.push(ch);
                         }
                         continue;
                     }
-                    _ => return Err(OrbitraError::invalid_request("Unknown JSON escape.")),
+                    _ => return Err(TallyrailError::invalid_request("Unknown JSON escape.")),
                 }
                 *idx += 1;
             } else {
-                let s = std::str::from_utf8(&bytes[*idx..])
-                    .map_err(|_| OrbitraError::invalid_request("Invalid UTF-8 in JSON string."))?;
+                let s = std::str::from_utf8(&bytes[*idx..]).map_err(|_| {
+                    TallyrailError::invalid_request("Invalid UTF-8 in JSON string.")
+                })?;
                 let ch = s
                     .chars()
                     .next()
-                    .ok_or_else(|| OrbitraError::invalid_request("Unexpected EOF in JSON."))?;
+                    .ok_or_else(|| TallyrailError::invalid_request("Unexpected EOF in JSON."))?;
                 out.push(ch);
                 *idx += ch.len_utf8();
             }
         }
-        Err(OrbitraError::invalid_request("Unterminated JSON string."))
+        Err(TallyrailError::invalid_request("Unterminated JSON string."))
     }
 
-    fn parse_hex4(bytes: &[u8], idx: &mut usize) -> Result<u16, OrbitraError> {
+    fn parse_hex4(bytes: &[u8], idx: &mut usize) -> Result<u16, TallyrailError> {
         if *idx + 4 > bytes.len() {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Incomplete \\u escape in JSON.",
             ));
         }
         let hex = std::str::from_utf8(&bytes[*idx..*idx + 4])
-            .map_err(|_| OrbitraError::invalid_request("Invalid \\u escape."))?;
+            .map_err(|_| TallyrailError::invalid_request("Invalid \\u escape."))?;
         let val = u16::from_str_radix(hex, 16)
-            .map_err(|_| OrbitraError::invalid_request("Invalid hex in \\u escape."))?;
+            .map_err(|_| TallyrailError::invalid_request("Invalid hex in \\u escape."))?;
         *idx += 4;
         Ok(val)
     }
@@ -2163,7 +2180,7 @@ pub mod json {
     }
 
     impl<'a> Obj<'a> {
-        fn from_value(name: &'a str, v: Value) -> Result<Self, OrbitraError> {
+        fn from_value(name: &'a str, v: Value) -> Result<Self, TallyrailError> {
             match v {
                 Value::Object(map) => {
                     let remaining = map.len();
@@ -2173,19 +2190,19 @@ pub mod json {
                         name,
                     })
                 }
-                _ => Err(OrbitraError::invalid_request(format!(
+                _ => Err(TallyrailError::invalid_request(format!(
                     "Expected JSON object for {name}."
                 ))),
             }
         }
 
-        fn take(&mut self, key: &str) -> Result<Value, OrbitraError> {
+        fn take(&mut self, key: &str) -> Result<Value, TallyrailError> {
             match self.map.remove(key) {
                 Some(v) => {
                     self.remaining -= 1;
                     Ok(v)
                 }
-                None => Err(OrbitraError::invalid_request(format!(
+                None => Err(TallyrailError::invalid_request(format!(
                     "Missing field '{key}' on {}.",
                     self.name
                 ))),
@@ -2200,10 +2217,10 @@ pub mod json {
                 .filter(|v| !matches!(v, Value::Null))
         }
 
-        fn finish(self) -> Result<(), OrbitraError> {
+        fn finish(self) -> Result<(), TallyrailError> {
             if self.remaining != 0 {
                 let extra: Vec<String> = self.map.keys().cloned().collect();
-                return Err(OrbitraError::invalid_request(format!(
+                return Err(TallyrailError::invalid_request(format!(
                     "Unknown field(s) {:?} on {}.",
                     extra, self.name
                 )));
@@ -2212,50 +2229,50 @@ pub mod json {
         }
     }
 
-    fn as_str(v: Value, field: &str) -> Result<String, OrbitraError> {
+    fn as_str(v: Value, field: &str) -> Result<String, TallyrailError> {
         match v {
             Value::Str(s) => Ok(s),
-            _ => Err(OrbitraError::invalid_request(format!(
+            _ => Err(TallyrailError::invalid_request(format!(
                 "Expected string for {field}."
             ))),
         }
     }
 
-    fn as_bool(v: Value, field: &str) -> Result<bool, OrbitraError> {
+    fn as_bool(v: Value, field: &str) -> Result<bool, TallyrailError> {
         match v {
             Value::Bool(b) => Ok(b),
-            _ => Err(OrbitraError::invalid_request(format!(
+            _ => Err(TallyrailError::invalid_request(format!(
                 "Expected boolean for {field}."
             ))),
         }
     }
 
-    fn as_u32(v: Value, field: &str) -> Result<u32, OrbitraError> {
+    fn as_u32(v: Value, field: &str) -> Result<u32, TallyrailError> {
         match v {
             Value::Int(i) if i >= 0 && i <= i64::from(u32::MAX) => Ok(i as u32),
-            _ => Err(OrbitraError::invalid_request(format!(
+            _ => Err(TallyrailError::invalid_request(format!(
                 "Expected unsigned 32-bit integer for {field}."
             ))),
         }
     }
 
-    fn as_array(v: Value, field: &str) -> Result<Vec<Value>, OrbitraError> {
+    fn as_array(v: Value, field: &str) -> Result<Vec<Value>, TallyrailError> {
         match v {
             Value::Array(arr) => Ok(arr),
-            _ => Err(OrbitraError::invalid_request(format!(
+            _ => Err(TallyrailError::invalid_request(format!(
                 "Expected array for {field}."
             ))),
         }
     }
 
-    fn decode_str_vec(v: Value, field: &str) -> Result<Vec<String>, OrbitraError> {
+    fn decode_str_vec(v: Value, field: &str) -> Result<Vec<String>, TallyrailError> {
         as_array(v, field)?
             .into_iter()
             .map(|item| as_str(item, field))
             .collect()
     }
 
-    fn decode_role(v: Value) -> Result<Role, OrbitraError> {
+    fn decode_role(v: Value) -> Result<Role, TallyrailError> {
         match as_str(v, "role")?.as_str() {
             "ADMIN" => Ok(Role::Admin),
             "OPERATOR" => Ok(Role::Operator),
@@ -2263,19 +2280,19 @@ pub mod json {
             "DEVELOPER" => Ok(Role::Developer),
             "AGENT" => Ok(Role::Agent),
             "PUBLIC" => Ok(Role::Public),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Role: {other}"
             ))),
         }
     }
 
-    fn decode_route_id(v: Value) -> Result<RouteId, OrbitraError> {
+    fn decode_route_id(v: Value) -> Result<RouteId, TallyrailError> {
         match as_str(v, "route")?.as_str() {
             "cctp-stellar-sepolia-usdc-v1" => Ok(RouteId::CctpStellarSepoliaUsdcV1),
             "cctp-sepolia-stellar-usdc-v1" => Ok(RouteId::CctpSepoliaStellarUsdcV1),
             "oft-stellar-sepolia-orblz-v1" => Ok(RouteId::OftStellarSepoliaOrblzV1),
             "its-stellar-sepolia-orbax-v1" => Ok(RouteId::ItsStellarSepoliaOrbaxV1),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid RouteId: {other}"
             ))),
         }
@@ -2290,11 +2307,11 @@ pub mod json {
         }
     }
 
-    fn decode_network_id(v: Value) -> Result<NetworkId, OrbitraError> {
+    fn decode_network_id(v: Value) -> Result<NetworkId, TallyrailError> {
         match as_str(v, "network")?.as_str() {
             "stellar:testnet" => Ok(NetworkId::StellarTestnet),
             "eip155:11155111" => Ok(NetworkId::Eip15511155111),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid NetworkId: {other}"
             ))),
         }
@@ -2307,11 +2324,11 @@ pub mod json {
         }
     }
 
-    fn decode_action(v: Value) -> Result<Action, OrbitraError> {
+    fn decode_action(v: Value) -> Result<Action, TallyrailError> {
         match as_str(v, "action")?.as_str() {
             "TRANSFER" => Ok(Action::Transfer),
             "REFERENCE_DEPOSIT" => Ok(Action::ReferenceDeposit),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Action: {other}"
             ))),
         }
@@ -2352,7 +2369,7 @@ pub mod json {
         }
     }
 
-    fn decode_status(v: Value) -> Result<Status, OrbitraError> {
+    fn decode_status(v: Value) -> Result<Status, TallyrailError> {
         match as_str(v, "status")?.as_str() {
             "DRAFT" => Ok(Status::Draft),
             "DENIED" => Ok(Status::Denied),
@@ -2377,25 +2394,25 @@ pub mod json {
             "RECONCILIATION_REQUIRED" => Ok(Status::ReconciliationRequired),
             "CANCELLED" => Ok(Status::Cancelled),
             "EXPIRED" => Ok(Status::Expired),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Status: {other}"
             ))),
         }
     }
 
-    fn decode_evidence_level(v: Value) -> Result<EvidenceLevel, OrbitraError> {
+    fn decode_evidence_level(v: Value) -> Result<EvidenceLevel, TallyrailError> {
         match as_str(v, "evidence")?.as_str() {
             "UNVERIFIED" => Ok(EvidenceLevel::Unverified),
             "DOC_VERIFIED" => Ok(EvidenceLevel::DocVerified),
             "LIVE_VERIFIED" => Ok(EvidenceLevel::LiveVerified),
             "UNSUPPORTED" => Ok(EvidenceLevel::Unsupported),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid EvidenceLevel: {other}"
             ))),
         }
     }
 
-    fn decode_phase(v: Value) -> Result<Phase, OrbitraError> {
+    fn decode_phase(v: Value) -> Result<Phase, TallyrailError> {
         match as_str(v, "phase")?.as_str() {
             "ACTIVATE" => Ok(Phase::Activate),
             "REVOKE" => Ok(Phase::Revoke),
@@ -2412,7 +2429,7 @@ pub mod json {
             "RECLAIM" => Ok(Phase::Reclaim),
             "VOID" => Ok(Phase::Void),
             "CREATE" => Ok(Phase::Create),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Phase: {other}"
             ))),
         }
@@ -2445,42 +2462,42 @@ pub mod json {
         }
     }
 
-    fn decode_mode(v: Value) -> Result<Mode, OrbitraError> {
+    fn decode_mode(v: Value) -> Result<Mode, TallyrailError> {
         match as_str(v, "mode")?.as_str() {
             "LOCAL" => Ok(Mode::Local),
             "TESTNET" => Ok(Mode::Testnet),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Mode: {other}"
             ))),
         }
     }
 
-    fn decode_policy_state(v: Value) -> Result<PolicyState, OrbitraError> {
+    fn decode_policy_state(v: Value) -> Result<PolicyState, TallyrailError> {
         match as_str(v, "state")?.as_str() {
             "DRAFT" => Ok(PolicyState::Draft),
             "ACTIVE" => Ok(PolicyState::Active),
             "PAUSED" => Ok(PolicyState::Paused),
             "REVOKED" => Ok(PolicyState::Revoked),
             "EXPIRED" => Ok(PolicyState::Expired),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid PolicyState: {other}"
             ))),
         }
     }
 
-    fn decode_claim_state(v: Value) -> Result<ClaimState, OrbitraError> {
+    fn decode_claim_state(v: Value) -> Result<ClaimState, TallyrailError> {
         match as_str(v, "state")?.as_str() {
             "FUNDED" => Ok(ClaimState::Funded),
             "RECOVERABLE" => Ok(ClaimState::Recoverable),
             "SPENT" => Ok(ClaimState::Spent),
             "RECLAIMED" => Ok(ClaimState::Reclaimed),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid ClaimState: {other}"
             ))),
         }
     }
 
-    fn decode_bucket(v: Value) -> Result<Bucket, OrbitraError> {
+    fn decode_bucket(v: Value) -> Result<Bucket, TallyrailError> {
         match as_str(v, "bucket")?.as_str() {
             "opening" => Ok(Bucket::Opening),
             "free" => Ok(Bucket::Free),
@@ -2492,24 +2509,24 @@ pub mod json {
             "deposit" => Ok(Bucket::Deposit),
             "beneficiary" => Ok(Bucket::Beneficiary),
             "discrepancy" => Ok(Bucket::Discrepancy),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Bucket: {other}"
             ))),
         }
     }
 
-    fn decode_health(v: Value) -> Result<Health, OrbitraError> {
+    fn decode_health(v: Value) -> Result<Health, TallyrailError> {
         match as_str(v, "status")?.as_str() {
             "OK" => Ok(Health::Ok),
             "DEGRADED" => Ok(Health::Degraded),
             "UNKNOWN" => Ok(Health::Unknown),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Health: {other}"
             ))),
         }
     }
 
-    fn decode_machine(v: Value) -> Result<Machine, OrbitraError> {
+    fn decode_machine(v: Value) -> Result<Machine, TallyrailError> {
         match as_str(v, "machine")?.as_str() {
             "action" => Ok(Machine::Action),
             "delivery" => Ok(Machine::Delivery),
@@ -2519,13 +2536,13 @@ pub mod json {
             "recovery" => Ok(Machine::Recovery),
             "reservation" => Ok(Machine::Reservation),
             "source" => Ok(Machine::Source),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid Machine: {other}"
             ))),
         }
     }
 
-    fn decode_error_code(v: Value) -> Result<ErrorCode, OrbitraError> {
+    fn decode_error_code(v: Value) -> Result<ErrorCode, TallyrailError> {
         match as_str(v, "code")?.as_str() {
             "INVALID_REQUEST" => Ok(ErrorCode::InvalidRequest),
             "SESSION_REQUIRED" => Ok(ErrorCode::SessionRequired),
@@ -2545,35 +2562,35 @@ pub mod json {
             "DEPENDENCY_UNAVAILABLE" => Ok(ErrorCode::DependencyUnavailable),
             "DEPOSIT_OVER_CAPACITY" => Ok(ErrorCode::DepositOverCapacity),
             "DEPOSIT_CAPACITY_UNKNOWN" => Ok(ErrorCode::DepositCapacityUnknown),
-            other => Err(OrbitraError::invalid_request(format!(
+            other => Err(TallyrailError::invalid_request(format!(
                 "Invalid ErrorCode: {other}"
             ))),
         }
     }
 
-    pub fn decode_verdict(raw: &str) -> Result<Verdict, OrbitraError> {
+    pub fn decode_verdict(raw: &str) -> Result<Verdict, TallyrailError> {
         decode_verdict_value(parse(raw)?)
     }
 
-    fn opt_str(v: Value, field: &str) -> Result<Option<String>, OrbitraError> {
+    fn opt_str(v: Value, field: &str) -> Result<Option<String>, TallyrailError> {
         match v {
             Value::Null => Ok(None),
             v => as_str(v, field).map(Some),
         }
     }
 
-    fn decode_verdict_value(v: Value) -> Result<Verdict, OrbitraError> {
+    fn decode_verdict_value(v: Value) -> Result<Verdict, TallyrailError> {
         let mut obj = Obj::from_value("Verdict", v)?;
         let schema = as_u32(obj.take("schema")?, "schema")?;
         if schema != VERDICT_SCHEMA {
-            return Err(OrbitraError::invalid_request(format!(
+            return Err(TallyrailError::invalid_request(format!(
                 "Unsupported verdict schema {schema}."
             )));
         }
         let allowed = match as_str(obj.take("outcome")?, "outcome")?.as_str() {
             "ALLOW" => true,
             "HOLD" => false,
-            _ => return Err(OrbitraError::invalid_request("Unknown verdict outcome.")),
+            _ => return Err(TallyrailError::invalid_request("Unknown verdict outcome.")),
         };
         let config_digest = as_str(obj.take("configDigest")?, "configDigest")?;
         let evaluated_at = as_str(obj.take("evaluatedAt")?, "evaluatedAt")?;
@@ -2595,9 +2612,9 @@ pub mod json {
                 o.finish()?;
                 Ok(hold)
             })
-            .collect::<Result<Vec<_>, OrbitraError>>()?;
+            .collect::<Result<Vec<_>, TallyrailError>>()?;
         if allowed != holds.is_empty() {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Verdict outcome contradicts its holds.",
             ));
         }
@@ -2616,11 +2633,11 @@ pub mod json {
         })
     }
 
-    pub fn decode_error(raw: &str) -> Result<Error, OrbitraError> {
+    pub fn decode_error(raw: &str) -> Result<Error, TallyrailError> {
         decode_error_value(parse(raw)?)
     }
 
-    fn decode_error_value(v: Value) -> Result<Error, OrbitraError> {
+    fn decode_error_value(v: Value) -> Result<Error, TallyrailError> {
         let mut obj = Obj::from_value("Error", v)?;
         let code = decode_error_code(obj.take("code")?)?;
         let message = as_str(obj.take("message")?, "message")?;
@@ -2637,7 +2654,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_health_response(raw: &str) -> Result<HealthResponse, OrbitraError> {
+    pub fn decode_health_response(raw: &str) -> Result<HealthResponse, TallyrailError> {
         let mut obj = Obj::from_value("HealthResponse", parse(raw)?)?;
         let status = decode_health(obj.take("status")?)?;
         let checked_at = as_str(obj.take("checkedAt")?, "checkedAt")?;
@@ -2645,7 +2662,7 @@ pub mod json {
         Ok(HealthResponse { status, checked_at })
     }
 
-    pub fn decode_capabilities(raw: &str) -> Result<Capabilities, OrbitraError> {
+    pub fn decode_capabilities(raw: &str) -> Result<Capabilities, TallyrailError> {
         let mut obj = Obj::from_value("Capabilities", parse(raw)?)?;
         let mode = decode_mode(obj.take("mode")?)?;
         let version = as_str(obj.take("version")?, "version")?;
@@ -2660,7 +2677,7 @@ pub mod json {
         })
     }
 
-    fn decode_network_value(v: Value) -> Result<Network, OrbitraError> {
+    fn decode_network_value(v: Value) -> Result<Network, TallyrailError> {
         let mut obj = Obj::from_value("Network", v)?;
         let id = decode_network_id(obj.take("id")?)?;
         let provider_ids = decode_str_vec(obj.take("providerIds")?, "providerIds")?;
@@ -2673,7 +2690,7 @@ pub mod json {
         })
     }
 
-    fn decode_asset_value(v: Value) -> Result<Asset, OrbitraError> {
+    fn decode_asset_value(v: Value) -> Result<Asset, TallyrailError> {
         let mut obj = Obj::from_value("Asset", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let network = decode_network_id(obj.take("network")?)?;
@@ -2690,7 +2707,7 @@ pub mod json {
         })
     }
 
-    fn decode_route_capability_value(v: Value) -> Result<RouteCapability, OrbitraError> {
+    fn decode_route_capability_value(v: Value) -> Result<RouteCapability, TallyrailError> {
         let mut obj = Obj::from_value("RouteCapability", v)?;
         let route = decode_route_id(obj.take("route")?)?;
         let source = decode_network_id(obj.take("source")?)?;
@@ -2720,7 +2737,7 @@ pub mod json {
         })
     }
 
-    fn decode_user_value(v: Value) -> Result<User, OrbitraError> {
+    fn decode_user_value(v: Value) -> Result<User, TallyrailError> {
         let mut obj = Obj::from_value("User", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -2737,7 +2754,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_challenge(raw: &str) -> Result<Challenge, OrbitraError> {
+    pub fn decode_challenge(raw: &str) -> Result<Challenge, TallyrailError> {
         let mut obj = Obj::from_value("Challenge", parse(raw)?)?;
         let id = as_str(obj.take("id")?, "id")?;
         let payload = as_str(obj.take("payload")?, "payload")?;
@@ -2750,7 +2767,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_identity(raw: &str) -> Result<Identity, OrbitraError> {
+    pub fn decode_identity(raw: &str) -> Result<Identity, TallyrailError> {
         let mut obj = Obj::from_value("Identity", parse(raw)?)?;
         let user = decode_user_value(obj.take("user")?)?;
         let expires_at = as_str(obj.take("expiresAt")?, "expiresAt")?;
@@ -2758,7 +2775,7 @@ pub mod json {
         Ok(Identity { user, expires_at })
     }
 
-    pub fn decode_ack(raw: &str) -> Result<Ack, OrbitraError> {
+    pub fn decode_ack(raw: &str) -> Result<Ack, TallyrailError> {
         let mut obj = Obj::from_value("Ack", parse(raw)?)?;
         let id = as_str(obj.take("id")?, "id")?;
         let accepted = as_bool(obj.take("accepted")?, "accepted")?;
@@ -2766,7 +2783,7 @@ pub mod json {
         Ok(Ack { id, accepted })
     }
 
-    pub fn decode_prepared(raw: &str) -> Result<Prepared, OrbitraError> {
+    pub fn decode_prepared(raw: &str) -> Result<Prepared, TallyrailError> {
         let mut obj = Obj::from_value("Prepared", parse(raw)?)?;
         let id = as_str(obj.take("id")?, "id")?;
         let phase = decode_phase(obj.take("phase")?)?;
@@ -2787,7 +2804,7 @@ pub mod json {
         })
     }
 
-    fn decode_treasury_value(v: Value) -> Result<Treasury, OrbitraError> {
+    fn decode_treasury_value(v: Value) -> Result<Treasury, TallyrailError> {
         let mut obj = Obj::from_value("Treasury", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -2808,11 +2825,11 @@ pub mod json {
         })
     }
 
-    pub fn decode_treasury(raw: &str) -> Result<Treasury, OrbitraError> {
+    pub fn decode_treasury(raw: &str) -> Result<Treasury, TallyrailError> {
         decode_treasury_value(parse(raw)?)
     }
 
-    fn decode_account_binding_value(v: Value) -> Result<AccountBinding, OrbitraError> {
+    fn decode_account_binding_value(v: Value) -> Result<AccountBinding, TallyrailError> {
         let mut obj = Obj::from_value("AccountBinding", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -2833,11 +2850,11 @@ pub mod json {
         })
     }
 
-    pub fn decode_account_binding(raw: &str) -> Result<AccountBinding, OrbitraError> {
+    pub fn decode_account_binding(raw: &str) -> Result<AccountBinding, TallyrailError> {
         decode_account_binding_value(parse(raw)?)
     }
 
-    fn decode_balance_observation_value(v: Value) -> Result<BalanceObservation, OrbitraError> {
+    fn decode_balance_observation_value(v: Value) -> Result<BalanceObservation, TallyrailError> {
         let mut obj = Obj::from_value("BalanceObservation", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -2862,7 +2879,7 @@ pub mod json {
         })
     }
 
-    fn decode_balance_value(v: Value) -> Result<Balance, OrbitraError> {
+    fn decode_balance_value(v: Value) -> Result<Balance, TallyrailError> {
         let mut obj = Obj::from_value("Balance", v)?;
         let observation = decode_balance_observation_value(obj.take("observation")?)?;
         let available = as_str(obj.take("available")?, "available")?;
@@ -2881,7 +2898,7 @@ pub mod json {
         })
     }
 
-    fn decode_rules_value(v: Value) -> Result<Rules, OrbitraError> {
+    fn decode_rules_value(v: Value) -> Result<Rules, TallyrailError> {
         let mut obj = Obj::from_value("Rules", v)?;
         let start = as_str(obj.take("start")?, "start")?;
         let end = as_str(obj.take("end")?, "end")?;
@@ -2922,7 +2939,7 @@ pub mod json {
         })
     }
 
-    fn decode_policy_version_value(v: Value) -> Result<PolicyVersion, OrbitraError> {
+    fn decode_policy_version_value(v: Value) -> Result<PolicyVersion, TallyrailError> {
         let mut obj = Obj::from_value("PolicyVersion", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -2943,11 +2960,11 @@ pub mod json {
         })
     }
 
-    pub fn decode_policy_version(raw: &str) -> Result<PolicyVersion, OrbitraError> {
+    pub fn decode_policy_version(raw: &str) -> Result<PolicyVersion, TallyrailError> {
         decode_policy_version_value(parse(raw)?)
     }
 
-    pub fn decode_decision(raw: &str) -> Result<Decision, OrbitraError> {
+    pub fn decode_decision(raw: &str) -> Result<Decision, TallyrailError> {
         let mut obj = Obj::from_value("Decision", parse(raw)?)?;
         let allowed = as_bool(obj.take("allowed")?, "allowed")?;
         let reasons = decode_str_vec(obj.take("reasons")?, "reasons")?;
@@ -2960,7 +2977,7 @@ pub mod json {
         })
     }
 
-    fn decode_delegation_value(v: Value) -> Result<Delegation, OrbitraError> {
+    fn decode_delegation_value(v: Value) -> Result<Delegation, TallyrailError> {
         let mut obj = Obj::from_value("Delegation", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -2985,7 +3002,7 @@ pub mod json {
         })
     }
 
-    fn decode_deposit_capacity(v: Value) -> Result<DepositCapacity, OrbitraError> {
+    fn decode_deposit_capacity(v: Value) -> Result<DepositCapacity, TallyrailError> {
         let mut obj = Obj::from_value("DepositCapacity", v)?;
         let cap = obj.take_opt("cap").map(|v| as_str(v, "cap")).transpose()?;
         let net_min = as_str(obj.take("netMin")?, "netMin")?;
@@ -2995,7 +3012,7 @@ pub mod json {
             "EXCEEDS" => CapacityStatus::Exceeds,
             "UNCERTAIN" => CapacityStatus::Uncertain,
             other => {
-                return Err(OrbitraError::invalid_request(format!(
+                return Err(TallyrailError::invalid_request(format!(
                     "Invalid CapacityStatus: {other}"
                 )))
             }
@@ -3011,7 +3028,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_quote(raw: &str) -> Result<Quote, OrbitraError> {
+    pub fn decode_quote(raw: &str) -> Result<Quote, TallyrailError> {
         let mut obj = Obj::from_value("Quote", parse(raw)?)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3057,7 +3074,7 @@ pub mod json {
         })
     }
 
-    fn decode_intent_value(v: Value) -> Result<Intent, OrbitraError> {
+    fn decode_intent_value(v: Value) -> Result<Intent, TallyrailError> {
         let mut obj = Obj::from_value("Intent", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3086,11 +3103,11 @@ pub mod json {
         })
     }
 
-    pub fn decode_intent(raw: &str) -> Result<Intent, OrbitraError> {
+    pub fn decode_intent(raw: &str) -> Result<Intent, TallyrailError> {
         decode_intent_value(parse(raw)?)
     }
 
-    fn decode_transition_value(v: Value) -> Result<Transition, OrbitraError> {
+    fn decode_transition_value(v: Value) -> Result<Transition, TallyrailError> {
         let mut obj = Obj::from_value("Transition", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3123,12 +3140,12 @@ pub mod json {
         })
     }
 
-    pub fn decode_receipt(raw: &str) -> Result<Receipt, OrbitraError> {
+    pub fn decode_receipt(raw: &str) -> Result<Receipt, TallyrailError> {
         Ok(decode_receipt_with_legs(raw)?.receipt)
     }
 
     /// Receipt plus optional per-leg view; a payload without `legs` (v1) decodes with `legs: None`.
-    pub fn decode_receipt_with_legs(raw: &str) -> Result<ReceiptWithLegs, OrbitraError> {
+    pub fn decode_receipt_with_legs(raw: &str) -> Result<ReceiptWithLegs, TallyrailError> {
         let mut obj = Obj::from_value("Receipt", parse(raw)?)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3145,7 +3162,7 @@ pub mod json {
             Some(v) => {
                 let items = as_array(v, "legs")?;
                 if items.is_empty() || items.len() > MAX_PLAN_LEGS {
-                    return Err(OrbitraError::invalid_request(
+                    return Err(TallyrailError::invalid_request(
                         "Receipt legs must hold 1..=5 items.",
                     ));
                 }
@@ -3175,7 +3192,7 @@ pub mod json {
         })
     }
 
-    fn decode_receipt_leg(v: Value) -> Result<ReceiptLeg, OrbitraError> {
+    fn decode_receipt_leg(v: Value) -> Result<ReceiptLeg, TallyrailError> {
         let mut o = Obj::from_value("ReceiptLeg", v)?;
         let leg_id = as_str(o.take("legId")?, "legId")?;
         let beneficiary = as_str(o.take("beneficiary")?, "beneficiary")?;
@@ -3189,7 +3206,7 @@ pub mod json {
             "APPLIED" => ReceiptLegState::Applied,
             "RECLAIMED" => ReceiptLegState::Reclaimed,
             other => {
-                return Err(OrbitraError::invalid_request(format!(
+                return Err(TallyrailError::invalid_request(format!(
                     "Invalid ReceiptLegState: {other}"
                 )))
             }
@@ -3199,7 +3216,7 @@ pub mod json {
             "PROVISIONAL" => ReceiptLegFinality::Provisional,
             "FINAL" => ReceiptLegFinality::Final,
             other => {
-                return Err(OrbitraError::invalid_request(format!(
+                return Err(TallyrailError::invalid_request(format!(
                     "Invalid ReceiptLegFinality: {other}"
                 )))
             }
@@ -3219,7 +3236,7 @@ pub mod json {
     }
 
     /// `fixed` and `bps` are both optional on the wire (v1 legs carry neither); both together is invalid.
-    fn decode_leg(v: Value) -> Result<Leg, OrbitraError> {
+    fn decode_leg(v: Value) -> Result<Leg, TallyrailError> {
         let mut o = Obj::from_value("Leg", v)?;
         let position = as_u32(o.take("position")?, "position")?;
         let beneficiary = as_str(o.take("beneficiary")?, "beneficiary")?;
@@ -3232,7 +3249,7 @@ pub mod json {
         let bps = o.take_opt("bps").map(|v| as_u32(v, "bps")).transpose()?;
         o.finish()?;
         if fixed.is_some() && bps.is_some() {
-            return Err(OrbitraError::invalid_request(
+            return Err(TallyrailError::invalid_request(
                 "Leg must not carry both fixed and bps.",
             ));
         }
@@ -3246,7 +3263,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_plan(raw: &str) -> Result<Plan, OrbitraError> {
+    pub fn decode_plan(raw: &str) -> Result<Plan, TallyrailError> {
         let mut o = Obj::from_value("Plan", parse(raw)?)?;
         let id = as_str(o.take("id")?, "id")?;
         let obligation_id = as_str(o.take("obligationId")?, "obligationId")?;
@@ -3265,7 +3282,7 @@ pub mod json {
             "LOCKED" => PlanState::Locked,
             "SUPERSEDED" => PlanState::Superseded,
             other => {
-                return Err(OrbitraError::invalid_request(format!(
+                return Err(TallyrailError::invalid_request(format!(
                     "Invalid PlanState: {other}"
                 )))
             }
@@ -3283,7 +3300,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_revision_ack(raw: &str) -> Result<RevisionAck, OrbitraError> {
+    pub fn decode_revision_ack(raw: &str) -> Result<RevisionAck, TallyrailError> {
         let mut o = Obj::from_value("RevisionAck", parse(raw)?)?;
         let id = as_str(o.take("id")?, "id")?;
         let revision = as_u32(o.take("revision")?, "revision")?;
@@ -3291,7 +3308,7 @@ pub mod json {
         Ok(RevisionAck { id, revision })
     }
 
-    pub fn decode_allocation(raw: &str) -> Result<Allocation, OrbitraError> {
+    pub fn decode_allocation(raw: &str) -> Result<Allocation, TallyrailError> {
         let mut o = Obj::from_value("Allocation", parse(raw)?)?;
         let id = as_str(o.take("id")?, "id")?;
         let invoice_id = as_str(o.take("invoiceId")?, "invoiceId")?;
@@ -3304,7 +3321,7 @@ pub mod json {
             "ACCEPTED" => AllocationState::Accepted,
             "RELEASED" => AllocationState::Released,
             other => {
-                return Err(OrbitraError::invalid_request(format!(
+                return Err(TallyrailError::invalid_request(format!(
                     "Invalid AllocationState: {other}"
                 )))
             }
@@ -3322,14 +3339,16 @@ pub mod json {
     }
 
     /// Exactly one of `fixed`/`bps` per leg (spec oneOf); 1..=5 legs.
-    pub fn encode_create_plan(v: &CreatePlanInput) -> Result<String, OrbitraError> {
+    pub fn encode_create_plan(v: &CreatePlanInput) -> Result<String, TallyrailError> {
         if v.legs.is_empty() || v.legs.len() > MAX_PLAN_LEGS {
-            return Err(OrbitraError::invalid_request("Plan must hold 1..=5 legs."));
+            return Err(TallyrailError::invalid_request(
+                "Plan must hold 1..=5 legs.",
+            ));
         }
         let mut legs = String::from("[");
         for (i, l) in v.legs.iter().enumerate() {
             if l.fixed.is_some() == l.bps.is_some() {
-                return Err(OrbitraError::invalid_request(
+                return Err(TallyrailError::invalid_request(
                     "Leg needs exactly one of fixed or bps.",
                 ));
             }
@@ -3383,7 +3402,7 @@ pub mod json {
         out
     }
 
-    fn decode_recovery_claim_value(v: Value) -> Result<RecoveryClaim, OrbitraError> {
+    fn decode_recovery_claim_value(v: Value) -> Result<RecoveryClaim, TallyrailError> {
         let mut obj = Obj::from_value("RecoveryClaim", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3406,7 +3425,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_recovery(raw: &str) -> Result<Recovery, OrbitraError> {
+    pub fn decode_recovery(raw: &str) -> Result<Recovery, TallyrailError> {
         let mut obj = Obj::from_value("Recovery", parse(raw)?)?;
         let claims = as_array(obj.take("claims")?, "claims")?
             .into_iter()
@@ -3424,7 +3443,7 @@ pub mod json {
         })
     }
 
-    fn decode_ledger_entry_value(v: Value) -> Result<LedgerEntry, OrbitraError> {
+    fn decode_ledger_entry_value(v: Value) -> Result<LedgerEntry, TallyrailError> {
         let mut obj = Obj::from_value("LedgerEntry", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3451,7 +3470,7 @@ pub mod json {
         })
     }
 
-    fn decode_audit_event_value(v: Value) -> Result<AuditEvent, OrbitraError> {
+    fn decode_audit_event_value(v: Value) -> Result<AuditEvent, TallyrailError> {
         let mut obj = Obj::from_value("AuditEvent", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3478,7 +3497,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_report(raw: &str) -> Result<Report, OrbitraError> {
+    pub fn decode_report(raw: &str) -> Result<Report, TallyrailError> {
         let mut obj = Obj::from_value("Report", parse(raw)?)?;
         let as_of = as_str(obj.take("asOf")?, "asOf")?;
         let ledger = as_array(obj.take("ledger")?, "ledger")?
@@ -3499,7 +3518,7 @@ pub mod json {
         })
     }
 
-    fn decode_agent_proposal_value(v: Value) -> Result<AgentProposal, OrbitraError> {
+    fn decode_agent_proposal_value(v: Value) -> Result<AgentProposal, TallyrailError> {
         let mut obj = Obj::from_value("AgentProposal", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3524,11 +3543,11 @@ pub mod json {
         })
     }
 
-    pub fn decode_agent_proposal(raw: &str) -> Result<AgentProposal, OrbitraError> {
+    pub fn decode_agent_proposal(raw: &str) -> Result<AgentProposal, TallyrailError> {
         decode_agent_proposal_value(parse(raw)?)
     }
 
-    fn decode_incident_value(v: Value) -> Result<Incident, OrbitraError> {
+    fn decode_incident_value(v: Value) -> Result<Incident, TallyrailError> {
         let mut obj = Obj::from_value("Incident", v)?;
         let id = as_str(obj.take("id")?, "id")?;
         let org_id = as_str(obj.take("orgId")?, "orgId")?;
@@ -3549,7 +3568,7 @@ pub mod json {
         })
     }
 
-    pub fn decode_incident_page(raw: &str) -> Result<IncidentPage, OrbitraError> {
+    pub fn decode_incident_page(raw: &str) -> Result<IncidentPage, TallyrailError> {
         let mut obj = Obj::from_value("IncidentPage", parse(raw)?)?;
         let items = as_array(obj.take("items")?, "items")?
             .into_iter()
@@ -3568,8 +3587,8 @@ pub mod json {
     fn decode_page<T>(
         raw: &str,
         name: &str,
-        item_fn: fn(Value) -> Result<T, OrbitraError>,
-    ) -> Result<Page<T>, OrbitraError> {
+        item_fn: fn(Value) -> Result<T, TallyrailError>,
+    ) -> Result<Page<T>, TallyrailError> {
         let mut obj = Obj::from_value(name, parse(raw)?)?;
         let items = as_array(obj.take("items")?, "items")?
             .into_iter()
@@ -3580,55 +3599,55 @@ pub mod json {
         Ok(Page { items, next })
     }
 
-    pub fn decode_network_page(raw: &str) -> Result<NetworkPage, OrbitraError> {
+    pub fn decode_network_page(raw: &str) -> Result<NetworkPage, TallyrailError> {
         decode_page(raw, "NetworkPage", decode_network_value)
     }
 
-    pub fn decode_asset_page(raw: &str) -> Result<AssetPage, OrbitraError> {
+    pub fn decode_asset_page(raw: &str) -> Result<AssetPage, TallyrailError> {
         decode_page(raw, "AssetPage", decode_asset_value)
     }
 
-    pub fn decode_route_capability_page(raw: &str) -> Result<RouteCapabilityPage, OrbitraError> {
+    pub fn decode_route_capability_page(raw: &str) -> Result<RouteCapabilityPage, TallyrailError> {
         decode_page(raw, "RouteCapabilityPage", decode_route_capability_value)
     }
 
-    pub fn decode_treasury_page(raw: &str) -> Result<TreasuryPage, OrbitraError> {
+    pub fn decode_treasury_page(raw: &str) -> Result<TreasuryPage, TallyrailError> {
         decode_page(raw, "TreasuryPage", decode_treasury_value)
     }
 
-    pub fn decode_account_binding_page(raw: &str) -> Result<AccountBindingPage, OrbitraError> {
+    pub fn decode_account_binding_page(raw: &str) -> Result<AccountBindingPage, TallyrailError> {
         decode_page(raw, "AccountBindingPage", decode_account_binding_value)
     }
 
-    pub fn decode_balance_page(raw: &str) -> Result<BalancePage, OrbitraError> {
+    pub fn decode_balance_page(raw: &str) -> Result<BalancePage, TallyrailError> {
         decode_page(raw, "BalancePage", decode_balance_value)
     }
 
-    pub fn decode_policy_version_page(raw: &str) -> Result<PolicyVersionPage, OrbitraError> {
+    pub fn decode_policy_version_page(raw: &str) -> Result<PolicyVersionPage, TallyrailError> {
         decode_page(raw, "PolicyVersionPage", decode_policy_version_value)
     }
 
-    pub fn decode_delegation_page(raw: &str) -> Result<DelegationPage, OrbitraError> {
+    pub fn decode_delegation_page(raw: &str) -> Result<DelegationPage, TallyrailError> {
         decode_page(raw, "DelegationPage", decode_delegation_value)
     }
 
-    pub fn decode_intent_page(raw: &str) -> Result<IntentPage, OrbitraError> {
+    pub fn decode_intent_page(raw: &str) -> Result<IntentPage, TallyrailError> {
         decode_page(raw, "IntentPage", decode_intent_value)
     }
 
-    pub fn decode_transition_page(raw: &str) -> Result<TransitionPage, OrbitraError> {
+    pub fn decode_transition_page(raw: &str) -> Result<TransitionPage, TallyrailError> {
         decode_page(raw, "TransitionPage", decode_transition_value)
     }
 
-    pub fn decode_ledger_entry_page(raw: &str) -> Result<LedgerEntryPage, OrbitraError> {
+    pub fn decode_ledger_entry_page(raw: &str) -> Result<LedgerEntryPage, TallyrailError> {
         decode_page(raw, "LedgerEntryPage", decode_ledger_entry_value)
     }
 
-    pub fn decode_audit_event_page(raw: &str) -> Result<AuditEventPage, OrbitraError> {
+    pub fn decode_audit_event_page(raw: &str) -> Result<AuditEventPage, TallyrailError> {
         decode_page(raw, "AuditEventPage", decode_audit_event_value)
     }
 
-    pub fn decode_agent_proposal_page(raw: &str) -> Result<AgentProposalPage, OrbitraError> {
+    pub fn decode_agent_proposal_page(raw: &str) -> Result<AgentProposalPage, TallyrailError> {
         decode_page(raw, "AgentProposalPage", decode_agent_proposal_value)
     }
 
@@ -4015,36 +4034,36 @@ pub mod verify {
         }
     }
 
-    fn bad(msg: &str) -> OrbitraError {
-        OrbitraError::invalid_request(format!("Bundle: {msg}"))
+    fn bad(msg: &str) -> TallyrailError {
+        TallyrailError::invalid_request(format!("Bundle: {msg}"))
     }
 
-    fn take(o: &mut BTreeMap<String, Value>, k: &str) -> Result<Value, OrbitraError> {
+    fn take(o: &mut BTreeMap<String, Value>, k: &str) -> Result<Value, TallyrailError> {
         o.remove(k).ok_or_else(|| bad(&format!("missing {k}")))
     }
 
-    fn s(v: Value, k: &str) -> Result<String, OrbitraError> {
+    fn s(v: Value, k: &str) -> Result<String, TallyrailError> {
         match v {
             Value::Str(x) if !x.contains('\0') => Ok(x),
             _ => Err(bad(&format!("{k} must be a string"))),
         }
     }
 
-    fn n(v: Value, k: &str) -> Result<u32, OrbitraError> {
+    fn n(v: Value, k: &str) -> Result<u32, TallyrailError> {
         match v {
             Value::Int(x) => u32::try_from(x).map_err(|_| bad(&format!("{k} out of range"))),
             _ => Err(bad(&format!("{k} must be an integer"))),
         }
     }
 
-    fn obj(v: Value, k: &str) -> Result<BTreeMap<String, Value>, OrbitraError> {
+    fn obj(v: Value, k: &str) -> Result<BTreeMap<String, Value>, TallyrailError> {
         match v {
             Value::Object(m) => Ok(m),
             _ => Err(bad(&format!("{k} must be an object"))),
         }
     }
 
-    fn done(o: BTreeMap<String, Value>, k: &str) -> Result<(), OrbitraError> {
+    fn done(o: BTreeMap<String, Value>, k: &str) -> Result<(), TallyrailError> {
         match o.into_keys().next() {
             Some(extra) => Err(bad(&format!("unknown field {k}.{extra}"))),
             None => Ok(()),
@@ -4053,7 +4072,7 @@ pub mod verify {
 
     /// Strict parse: unknown or missing fields and wrong versions are errors.
     /// A missing `finality` is allowed and reported by `verify_receipt`.
-    pub fn parse_bundle(raw: &str) -> Result<Bundle, OrbitraError> {
+    pub fn parse_bundle(raw: &str) -> Result<Bundle, TallyrailError> {
         let mut o = obj(json::parse(raw)?, "bundle")?;
         if take(&mut o, "version")? != Value::Int(BUNDLE_VERSION) {
             return Err(bad("unsupported version"));
@@ -4417,11 +4436,11 @@ mod tests {
     }
 
     struct MockTransport<'a> {
-        handler: Box<dyn Fn(HttpRequest) -> Result<HttpResponse, OrbitraError> + 'a>,
+        handler: Box<dyn Fn(HttpRequest) -> Result<HttpResponse, TallyrailError> + 'a>,
     }
 
     impl<'a> Transport for MockTransport<'a> {
-        fn send(&self, request: HttpRequest) -> Result<HttpResponse, OrbitraError> {
+        fn send(&self, request: HttpRequest) -> Result<HttpResponse, TallyrailError> {
             (self.handler)(request)
         }
     }
@@ -4604,7 +4623,7 @@ mod tests {
     #[test]
     fn url_security_enforces_same_origin_https_and_loopback() {
         let noop = MockTransport {
-            handler: Box::new(|_| Err(OrbitraError::unavailable("offline"))),
+            handler: Box::new(|_| Err(TallyrailError::unavailable("offline"))),
         };
         assert!(Client::new("http://example.com", &noop).is_err());
         assert!(Client::new("ftp://localhost:8080", &noop).is_err());

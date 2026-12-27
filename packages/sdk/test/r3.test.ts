@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { OrbitraError, OrbitraUnavailableError } from "../src/index.ts";
-import { OrbitraR3Client } from "../src/r3.ts";
+import { TallyrailError, TallyrailUnavailableError } from "../src/index.ts";
+import { TallyrailR3Client } from "../src/r3.ts";
 
 const ORG_ID = "11111111-1111-4111-8111-111111111111";
 const USER_ID = "22222222-2222-4222-8222-222222222222";
@@ -11,11 +11,11 @@ const PREP_ID = "44444444-4444-4444-8444-444444444444";
 const TR_ID = "55555555-5555-4555-8555-555555555555";
 const WALLET = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 
-test("OrbitraR3Client dispatches all 12 R3 routes, rotates CSRF, and preserves 422/502 broadcast outcomes", async () => {
+test("TallyrailR3Client dispatches all 12 R3 routes, rotates CSRF, and preserves 422/502 broadcast outcomes", async () => {
   const seen: { method: string; path: string; csrf: string | null; idem: string | null }[] = [];
   let csrfCounter = 0;
 
-  const client = new OrbitraR3Client({
+  const client = new TallyrailR3Client({
     baseUrl: "http://127.0.0.1:8087",
     fetch: async (input, init) => {
       const url = new URL(String(input));
@@ -202,7 +202,7 @@ test("treasury member methods match spec fixtures, send mutation headers and map
   const csrf = fixtures.putTreasuryMember.headers["X-Orbitra-CSRF"];
   let fail: { status: number; code: string } | undefined;
   let op = "";
-  const client = new OrbitraR3Client({
+  const client = new TallyrailR3Client({
     baseUrl: "http://127.0.0.1:8087",
     csrf,
     fetch: async (input, init) => {
@@ -233,16 +233,16 @@ test("treasury member methods match spec fixtures, send mutation headers and map
     fail = { status: 403, code: "FORBIDDEN" };
     await assert.rejects(
       call,
-      (e: unknown) => e instanceof OrbitraError && e.status === 403 && e.code === "FORBIDDEN" && e.traceId === id
+      (e: unknown) => e instanceof TallyrailError && e.status === 403 && e.code === "FORBIDDEN" && e.traceId === id
     );
     fail = { status: 503, code: "DEPENDENCY_UNAVAILABLE" };
-    await assert.rejects(call, OrbitraUnavailableError);
+    await assert.rejects(call, TallyrailUnavailableError);
   }
 });
 
 test("service methods build paths and queries, send CSRF on writes, and return PDF bytes", async () => {
   const seen: string[] = [];
-  const client = new OrbitraR3Client({
+  const client = new TallyrailR3Client({
     baseUrl: "http://127.0.0.1:8087",
     csrf: "0x0000000000000000000000000000000000000000000000000000000000000003",
     fetch: async (input, init) => {
@@ -267,7 +267,7 @@ test("service methods build paths and queries, send CSRF on writes, and return P
 });
 test("mandate, funding and forecast methods send the body shapes the server accepts", async () => {
   const seen: string[] = [];
-  const client = new OrbitraR3Client({
+  const client = new TallyrailR3Client({
     baseUrl: "http://127.0.0.1:8087",
     csrf: "0x0000000000000000000000000000000000000000000000000000000000000003",
     fetch: async (input, init) => {

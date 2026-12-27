@@ -1,6 +1,6 @@
 "use client";
 
-import type { AgentToolResult } from "@orbitra/sdk/r3";
+import type { AgentToolResult } from "@tallyrail/sdk/r3";
 import { Empty, Kv, Pill } from "../primitives";
 import { AlertBox } from "./transfer-bits";
 import { ActionForm, Json, Loaded, R4Page, useLoad, type R4Action, type R4Ctx } from "./r4-bits";

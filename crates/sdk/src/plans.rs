@@ -2,8 +2,8 @@
 //! checkAllocationDispatchable) and the optional per-leg Receipt view.
 use crate::{
     json, receipt_legs_complete, validate_path_segment, Ack, BindPlanInput, Client,
-    CreatePlanInput, HttpMethod, Id, MutationHeaders, OrbitraError, Plan, Receipt, ReceiptLeg,
-    Response, RevisionAck, Transport,
+    CreatePlanInput, HttpMethod, Id, MutationHeaders, Plan, Receipt, ReceiptLeg, Response,
+    RevisionAck, TallyrailError, Transport,
 };
 
 /// Receipt with the optional `legs` array. `legs: None` is a v1 payload.
@@ -84,7 +84,7 @@ pub struct CheckAllocationDispatchableRequest {
 }
 
 impl<T: Transport> Client<T> {
-    pub fn create_plan(&self, req: CreatePlanRequest) -> Result<Response<Plan>, OrbitraError> {
+    pub fn create_plan(&self, req: CreatePlanRequest) -> Result<Response<Plan>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let iid = validate_path_segment("invoiceId", &req.invoice_id)?;
         let path = format!("/api/v1/treasuries/{tid}/invoices/{iid}/plans");
@@ -103,7 +103,7 @@ impl<T: Transport> Client<T> {
         })
     }
 
-    pub fn bind_plan(&self, req: BindPlanRequest) -> Result<Response<RevisionAck>, OrbitraError> {
+    pub fn bind_plan(&self, req: BindPlanRequest) -> Result<Response<RevisionAck>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let pid = validate_path_segment("planId", &req.plan_id)?;
         let path = format!("/api/v1/treasuries/{tid}/plans/{pid}/intents");
@@ -125,7 +125,7 @@ impl<T: Transport> Client<T> {
     pub fn reserve_allocation(
         &self,
         req: ReserveAllocationRequest,
-    ) -> Result<Response<Allocation>, OrbitraError> {
+    ) -> Result<Response<Allocation>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let iid = validate_path_segment("invoiceId", &req.invoice_id)?;
         let path = format!("/api/v1/treasuries/{tid}/invoices/{iid}/allocations");
@@ -147,7 +147,7 @@ impl<T: Transport> Client<T> {
     pub fn check_allocation_dispatchable(
         &self,
         req: CheckAllocationDispatchableRequest,
-    ) -> Result<Response<Ack>, OrbitraError> {
+    ) -> Result<Response<Ack>, TallyrailError> {
         let tid = validate_path_segment("treasuryId", &req.treasury_id)?;
         let aid = validate_path_segment("allocationId", &req.allocation_id)?;
         let path = format!("/api/v1/treasuries/{tid}/allocations/{aid}/dispatch-check");
@@ -169,7 +169,7 @@ impl<T: Transport> Client<T> {
     pub fn receipt_with_legs(
         &self,
         intent_id: &str,
-    ) -> Result<Response<ReceiptWithLegsOutcome>, OrbitraError> {
+    ) -> Result<Response<ReceiptWithLegsOutcome>, TallyrailError> {
         let iid = validate_path_segment("intentId", intent_id)?;
         let path = format!("/api/v1/intents/{iid}/receipt");
         let res = self.execute_raw(HttpMethod::Get, &path, &[], None, None, false)?;

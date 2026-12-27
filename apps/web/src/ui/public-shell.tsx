@@ -228,7 +228,7 @@ export function PublicShell({ children, mode, navItems, footerGroups, docLinks }
           </div>
           <div className="footer-glow" aria-hidden="true" />
           <div className="footer-wordmark" aria-hidden="true">
-            orbitra
+            tallyrail
           </div>
           <div className="bottomline">
             <span className="flex" style={{ gap: 14, flexWrap: "wrap" }}>

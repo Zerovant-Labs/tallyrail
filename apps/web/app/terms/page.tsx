@@ -35,7 +35,7 @@ export default function TermsPage() {
         ],
         [
           "Risks",
-          "Inspect every transaction before signing. A source transfer may be irreversible once dispatched. Recovery is limited strictly to eligible balances received by the supported Sepolia OrbitraVault for outbound CCTP reference deposits. Tallyrail has not been independently audited. Stop using the app if the displayed network or recipient is incorrect.",
+          "Inspect every transaction before signing. A source transfer may be irreversible once dispatched. Recovery is limited strictly to eligible balances received by the supported Sepolia Tallyrail vault for outbound CCTP reference deposits. Tallyrail has not been independently audited. Stop using the app if the displayed network or recipient is incorrect.",
         ],
         [
           "Third parties",

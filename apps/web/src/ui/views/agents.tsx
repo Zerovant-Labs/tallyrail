@@ -169,7 +169,7 @@ export function AgentsView() {
               Proposals carry an explicit fee ceiling and require human review before creating an intent. Agents never hold approval, dispatch, retry, or beneficiary reclaim keys.
             </p>
             <AlertBox title="No treasury signing key">
-              An agent can propose within a bounded grant. The admin approves; the operator dispatches; only the immutable Sepolia beneficiary may claim OrbitraVault funds.
+              An agent can propose within a bounded grant. The admin approves; the operator dispatches; only the immutable Sepolia beneficiary may claim Tallyrail vault funds.
             </AlertBox>
           </Card>
         </div>

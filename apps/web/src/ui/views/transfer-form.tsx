@@ -370,7 +370,7 @@ export function TransferForm() {
             )}
             <Kv label="Replay protection">Single-use nonce</Kv>
             <Kv label="Destination action">
-              {routeMeta.supportsVaultRecovery ? "OrbitraVault verified deposit" : "Direct destination settlement"}
+              {routeMeta.supportsVaultRecovery ? "Tallyrail vault verified deposit" : "Direct destination settlement"}
             </Kv>
             <AlertBox
               title="Human approval"

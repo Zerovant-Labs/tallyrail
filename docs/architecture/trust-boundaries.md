@@ -27,7 +27,7 @@ flowchart TD
   subgraph b4["Boundary 4: On-Chain Policy & Adapters"]
     tp["TreasuryPolicy (admins / operators / rails disjoint)"]
     rails["rail-cctp / rail-layerzero / rail-axelar"]
-    evm["OrbitraVault / ReferenceDeposit / OrbitraTestOFT / ORBAX"]
+    evm["Tallyrail vault / ReferenceDeposit / Tallyrail test OFT / ORBAX"]
   end
 
   subgraph b5["Boundary 5: External Protocol Trust"]

@@ -2,7 +2,7 @@
 //   the /judge preview writes nothing, asks no wallet and leaves a signed-in tab alone;
 //   layout reflows at 360, 768, 1024 and 1440 px and at 200% zoom.
 //
-//   ORBITRA_PLAYWRIGHT_CORE=/path/to/playwright-core pnpm --filter @orbitra/web test:e2e:coverage
+//   ORBITRA_PLAYWRIGHT_CORE=/path/to/playwright-core pnpm --filter @tallyrail/web test:e2e:coverage
 //
 // Same optional variables as playwright-e2e.mjs. Chromium only; nothing leaves the machine.
 import { launch, loadPlaywright, newContext } from "./browser.mjs";

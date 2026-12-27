@@ -1,4 +1,4 @@
-import type { components, operations, paths } from "@orbitra/generated-types";
+import type { components, operations, paths } from "@tallyrail/generated-types";
 
 export type { components, operations, paths };
 
@@ -66,7 +66,7 @@ export type ResponseFor<Op extends HOperationId> = Op extends "ready"
           : never;
     }[keyof operations[Op]["responses"] & SuccessStatusCode];
 
-export interface OrbitraConfig {
+export interface TallyrailConfig {
   baseUrl?: string;
   fetch?: typeof globalThis.fetch;
   csrf?: components["schemas"]["Hash"];
@@ -85,7 +85,7 @@ export function getResponseStatus(response: object): number | undefined {
   return RESPONSE_STATUS.get(response);
 }
 
-export class OrbitraError extends Error {
+export class TallyrailError extends Error {
   readonly status: number;
   readonly code: ErrorCode;
   readonly nextStep: string;
@@ -96,7 +96,7 @@ export class OrbitraError extends Error {
 
   constructor(status: number, error: ErrorSchema, retryAfterSeconds?: number) {
     super(error.message);
-    this.name = "OrbitraError";
+    this.name = "TallyrailError";
     this.status = status;
     this.code = error.code;
     this.nextStep = error.nextStep;
@@ -107,7 +107,7 @@ export class OrbitraError extends Error {
   }
 }
 
-export class OrbitraUnavailableError extends OrbitraError {
+export class TallyrailUnavailableError extends TallyrailError {
   override readonly code: "DEPENDENCY_UNAVAILABLE" = "DEPENDENCY_UNAVAILABLE";
 
   constructor(
@@ -128,7 +128,7 @@ export class OrbitraUnavailableError extends OrbitraError {
       },
       retryAfterSeconds,
     );
-    this.name = "OrbitraUnavailableError";
+    this.name = "TallyrailUnavailableError";
   }
 }
 
@@ -171,7 +171,7 @@ function currentBrowserOrigin(): string | undefined {
 
 function validateUrlSecurity(url: URL, expectedOrigin?: string): void {
   if (url.username.length > 0 || url.password.length > 0) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: "SDK baseUrl must not include credentials.",
       nextStep: "Remove username or password from baseUrl.",
@@ -180,7 +180,7 @@ function validateUrlSecurity(url: URL, expectedOrigin?: string): void {
     });
   }
   if (url.search.length > 0 || url.hash.length > 0) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: "SDK baseUrl must not include query parameters or fragments.",
       nextStep: "Pass a clean origin or base path in baseUrl.",
@@ -191,7 +191,7 @@ function validateUrlSecurity(url: URL, expectedOrigin?: string): void {
   const isHttps = url.protocol === "https:";
   const isLoopbackHttp = url.protocol === "http:" && isLoopbackHost(url.hostname);
   if (!isHttps && !isLoopbackHttp) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: "SDK baseUrl must use HTTPS except on loopback hosts.",
       nextStep: "Use an https:// URL or http://localhost / 127.0.0.1 / [::1].",
@@ -200,7 +200,7 @@ function validateUrlSecurity(url: URL, expectedOrigin?: string): void {
     });
   }
   if (expectedOrigin !== undefined && url.origin !== expectedOrigin) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: "SDK baseUrl must be same-origin with the active origin.",
       nextStep: "Configure baseUrl to match the application origin.",
@@ -218,7 +218,7 @@ function normalizeBaseUrl(rawBaseUrl: string, explicitOrigin?: string): URL {
     try {
       originUrl = new URL(originContext);
     } catch {
-      throw new OrbitraError(400, {
+      throw new TallyrailError(400, {
         code: "INVALID_REQUEST",
         message: "Invalid SDK origin configuration.",
         nextStep: "Provide a valid HTTPS or loopback origin.",
@@ -234,7 +234,7 @@ function normalizeBaseUrl(rawBaseUrl: string, explicitOrigin?: string): URL {
   try {
     parsed = expectedOrigin !== undefined ? new URL(rawBaseUrl, expectedOrigin) : new URL(rawBaseUrl);
   } catch {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: "Invalid SDK baseUrl.",
       nextStep: "Provide a valid HTTPS or loopback baseUrl.",
@@ -249,7 +249,7 @@ function normalizeBaseUrl(rawBaseUrl: string, explicitOrigin?: string): URL {
 
 function validatePathSegment(name: string, rawValue: unknown): string {
   if (typeof rawValue !== "string" || rawValue.length === 0) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: `Missing required path parameter: ${name}.`,
       nextStep: "Provide a valid path identifier.",
@@ -266,7 +266,7 @@ function validatePathSegment(name: string, rawValue: unknown): string {
     rawValue === ".." ||
     rawValue.includes("..")
   ) {
-    throw new OrbitraError(400, {
+    throw new TallyrailError(400, {
       code: "INVALID_REQUEST",
       message: `Invalid path parameter: ${name}.`,
       nextStep: "Provide a canonical identifier without path separators.",
@@ -408,7 +408,7 @@ function defaultJitter(): number {
   return Math.random();
 }
 
-export class Orbitra {
+export class Tallyrail {
   readonly #baseUrl: URL | null;
   readonly #fetchFn: typeof globalThis.fetch | null;
   readonly #csrf: string | undefined;
@@ -416,10 +416,10 @@ export class Orbitra {
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #jitter: () => number;
 
-  constructor(config?: OrbitraConfig) {
+  constructor(config?: TallyrailConfig) {
     const timeoutMs = config?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-      throw new OrbitraError(400, {
+      throw new TallyrailError(400, {
         code: "INVALID_REQUEST",
         message: "timeoutMs must be a positive finite number.",
         nextStep: "Provide a positive timeoutMs in milliseconds.",
@@ -446,7 +446,7 @@ export class Orbitra {
   #buildUrl(pathTemplate: string, params?: GenericParams): string {
     const base = this.#baseUrl;
     if (!base) {
-      throw new OrbitraUnavailableError();
+      throw new TallyrailUnavailableError();
     }
     const pathValues = params?.path ?? {};
     const resolvedPath = pathTemplate.replace(/\{(\w+)\}/g, (_match, key: string) =>
@@ -457,7 +457,7 @@ export class Orbitra {
     const target = new URL(`${base.origin}${basePath}${resolvedPath}`);
 
     if (target.origin !== base.origin) {
-      throw new OrbitraError(400, {
+      throw new TallyrailError(400, {
         code: "INVALID_REQUEST",
         message: "Resolved URL breached same-origin constraint.",
         nextStep: "Check path parameters.",
@@ -493,7 +493,7 @@ export class Orbitra {
 
   async #execute<Op extends HOperationId>(spec: OperationSpec, params?: GenericParams): Promise<ResponseFor<Op>> {
     if (!this.#baseUrl || !this.#fetchFn) {
-      throw new OrbitraUnavailableError();
+      throw new TallyrailUnavailableError();
     }
 
     const url = this.#buildUrl(spec.pathTemplate, params);
@@ -503,7 +503,7 @@ export class Orbitra {
     let serializedBody: string | undefined;
     if (spec.hasBody) {
       if (params?.body === undefined || params.body === null) {
-        throw new OrbitraError(400, {
+        throw new TallyrailError(400, {
           code: "INVALID_REQUEST",
           message: `Operation ${spec.op} requires a JSON request body.`,
           nextStep: "Supply the required body object.",
@@ -518,7 +518,7 @@ export class Orbitra {
     if (spec.requiresCsrf) {
       const csrf = params?.headers?.["X-Orbitra-CSRF"] ?? this.#csrf;
       if (!csrf || csrf.length === 0) {
-        throw new OrbitraError(400, {
+        throw new TallyrailError(400, {
           code: "INVALID_REQUEST",
           message: `Operation ${spec.op} requires X-Orbitra-CSRF.`,
           nextStep: "Configure csrf on Tallyrail or pass X-Orbitra-CSRF in headers.",
@@ -530,7 +530,7 @@ export class Orbitra {
         params?.headers?.["Idempotency-Key"] ??
         (typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID() : undefined);
       if (!idempotencyKey || idempotencyKey.length === 0) {
-        throw new OrbitraError(400, {
+        throw new TallyrailError(400, {
           code: "INVALID_REQUEST",
           message: `Operation ${spec.op} requires Idempotency-Key.`,
           nextStep: "Provide a UUIDv4 Idempotency-Key header.",
@@ -568,7 +568,7 @@ export class Orbitra {
           }
         }
         const reason = err instanceof Error && err.message.length > 0 ? err.message : "Tallyrail transport failed.";
-        throw new OrbitraUnavailableError(reason);
+        throw new TallyrailUnavailableError(reason);
       }
       clearTimeout(timer);
 
@@ -585,7 +585,7 @@ export class Orbitra {
             continue;
           }
         }
-        throw new OrbitraUnavailableError("Failed to read Tallyrail response body.");
+        throw new TallyrailUnavailableError("Failed to read Tallyrail response body.");
       }
 
       let parsed: unknown;
@@ -593,7 +593,7 @@ export class Orbitra {
         parsed = JSON.parse(rawText);
       } catch {
         if (status === 503) {
-          throw new OrbitraUnavailableError(
+          throw new TallyrailUnavailableError(
             "Tallyrail returned malformed 503 response.",
             undefined,
             ZERO_TRACE_ID,
@@ -601,7 +601,7 @@ export class Orbitra {
             retryAfterSeconds,
           );
         }
-        throw new OrbitraError(
+        throw new TallyrailError(
           status,
           fallbackErrorForStatus(status, "Invalid JSON payload received from Tallyrail API."),
           retryAfterSeconds,
@@ -633,7 +633,7 @@ export class Orbitra {
       }
 
       if (errorPayload.code === "DEPENDENCY_UNAVAILABLE" || status === 503) {
-        throw new OrbitraUnavailableError(
+        throw new TallyrailUnavailableError(
           errorPayload.message,
           errorPayload.nextStep,
           errorPayload.traceId,
@@ -642,10 +642,10 @@ export class Orbitra {
         );
       }
 
-      throw new OrbitraError(status, errorPayload, retryAfterSeconds);
+      throw new TallyrailError(status, errorPayload, retryAfterSeconds);
     }
 
-    throw new OrbitraUnavailableError();
+    throw new TallyrailUnavailableError();
   }
 
   health(params?: RequestFor<"health">): Promise<ResponseFor<"health">> {
@@ -1346,7 +1346,7 @@ export interface PollSnapshot {
   readonly elapsedMs: number;
   readonly pollCount: number;
   readonly stopReason: PollStopReason;
-  readonly error: OrbitraError | null;
+  readonly error: TallyrailError | null;
 }
 
 export interface PollIntentOptions {
@@ -1421,7 +1421,7 @@ function mergeTransitions(
 }
 
 export class IntentPoller {
-  readonly #client: Orbitra;
+  readonly #client: Tallyrail;
   readonly #intentId: string;
   readonly #fetchReceipt: boolean;
   readonly #terminalStatuses: ReadonlySet<Status>;
@@ -1442,7 +1442,7 @@ export class IntentPoller {
   #abortController: AbortController | null = null;
   #snapshot: PollSnapshot;
 
-  constructor(client: Orbitra, options: PollIntentOptions) {
+  constructor(client: Tallyrail, options: PollIntentOptions) {
     this.#client = client;
     this.#intentId = options.intentId;
     this.#fetchReceipt = options.fetchReceipt ?? true;
@@ -1551,7 +1551,7 @@ export class IntentPoller {
         receipt = fetched;
         receiptStatus = getResponseStatus(fetched) ?? (isReceiptObject(fetched) ? 200 : 202);
       } catch (err) {
-        if (err instanceof OrbitraError && err.status === 404) {
+        if (err instanceof TallyrailError && err.status === 404) {
           // Receipt not yet created
         } else {
           throw err;
@@ -1653,9 +1653,9 @@ export class IntentPoller {
           snap = await this.pollOnce();
         } catch (err) {
           const orbitraErr =
-            err instanceof OrbitraError
+            err instanceof TallyrailError
               ? err
-              : new OrbitraError(500, {
+              : new TallyrailError(500, {
                   code: "INTERNAL",
                   message: err instanceof Error ? err.message : "Polling failed.",
                   nextStep: "Inspect intent status manually and resume.",
@@ -1739,7 +1739,7 @@ export class IntentPoller {
 }
 
 export async function pollIntent(
-  client: Orbitra,
+  client: Tallyrail,
   options: PollIntentOptions,
 ): Promise<PollSnapshot> {
   const poller = new IntentPoller(client, options);
@@ -1890,7 +1890,7 @@ export class IdempotencyGuard {
     const existing = this.#records.get(compositeKey);
     if (existing !== undefined) {
       if (existing.bodyHash !== bodyHash) {
-        throw new OrbitraError(409, {
+        throw new TallyrailError(409, {
           code: "IDEMPOTENCY_MISMATCH",
           message: "This key belongs to a different request.",
           nextStep: "Inspect the earlier request.",
@@ -2053,8 +2053,8 @@ export function bundleDigest(b: ReceiptBundle): string {
   ]);
 }
 
-function bundleError(message: string): OrbitraError {
-  return new OrbitraError(400, {
+function bundleError(message: string): TallyrailError {
+  return new TallyrailError(400, {
     code: "INVALID_REQUEST",
     message: `Bundle: ${message}`,
     nextStep: "Edit the request.",
@@ -2213,12 +2213,12 @@ export function assertWithinAllowance(remaining: string, amount: string): void {
   }
 }
 
-/** Public SDK method-set version (R4); mirrors SDK_API_VERSION in orbitra-sdk. */
+/** Public SDK method-set version (R4); mirrors SDK_API_VERSION in tallyrail-sdk. */
 export const SDK_API_VERSION = "1.4.0";
 
 export type FailureKind = "stale" | "denied" | "incomplete" | "unavailable" | "other";
 
-/** Typed failure classification; mirrors OrbitraError::kind() in the Rust SDK. */
+/** Typed failure classification; mirrors TallyrailError::kind() in the Rust SDK. */
 export function failureKind(code: string): FailureKind {
   switch (code) {
     case "STALE_QUOTE":

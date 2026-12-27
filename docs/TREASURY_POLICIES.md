@@ -126,9 +126,9 @@ Sepolia to Stellar CCTP funding (`cctp-sepolia-stellar-usdc-v1`) does not pass t
 
 ## Where each operation is available
 
-There is no Orbitra-branded CLI in this repository. "Direct contract" means invoking the Soroban contract, for example with the `stellar` CLI.
+There is no Tallyrail-branded CLI in this repository. "Direct contract" means invoking the Soroban contract, for example with the `stellar` CLI.
 
-| Operation | Frontend (`/app`) | API (`/api/v1`) | SDK (`@orbitra/sdk`, `orbitra-sdk`) | Direct contract |
+| Operation | Frontend (`/app`) | API (`/api/v1`) | SDK (`@tallyrail/sdk`, `tallyrail-sdk`) | Direct contract |
 | :--- | :--- | :--- | :--- | :--- |
 | Create policy draft | `/app/policies/new` | `POST .../policies` | `createPolicy` | n/a |
 | List / inspect | `/app/policies` | `GET .../policies[/{id}]` | `policies`, `policy` | `policy`, `outcome`, `budget` |

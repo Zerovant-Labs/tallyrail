@@ -1,6 +1,6 @@
 // Public settlement receipt and deposit capacity, version 1: spec/fixtures/public-settlement/CONTRACT.md.
 // Pure functions only: the offline /judge preview imports this file.
-import { parseSettlement, verifySettlement } from "@orbitra/sdk";
+import { parseSettlement, verifySettlement } from "@tallyrail/sdk";
 
 export type Completeness = "COMPLETE" | "PENDING" | "UNAVAILABLE" | "AMBIGUOUS" | "CONTRADICTORY" | "UNSUPPORTED";
 export type NextAction = "NONE" | "WAIT" | "BENEFICIARY_MAY_RETRY_OR_RECLAIM" | "DO_NOT_PAY_AGAIN_REVIEW" | "REVIEW_EVIDENCE";

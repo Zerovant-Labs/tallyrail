@@ -1,0 +1,35 @@
+{
+  "mode": "TESTNET",
+  "revision": "R2.1",
+  "epoch": "0x1111111111111111111111111111111111111111111111111111111111111111",
+  "specDigest": "ccbe3abfe99bfafb3a241f98e67549436b61c38be0da26f2e47b3c58f1d0c0ba",
+  "routesEnabled": [
+    "cctp-stellar-sepolia-usdc-v1",
+    "cctp-sepolia-stellar-usdc-v1",
+    "oft-stellar-sepolia-orblz-v1",
+    "its-stellar-sepolia-orbax-v1"
+  ],
+  "runtime": {
+    "sorobanRpcUrl": "https://soroban-testnet.stellar.org",
+    "sepoliaRpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+    "irisBaseUrl": "https://iris-api-sandbox.circle.com",
+    "lzScanBaseUrl": "https://scan-testnet.layerzero-api.com",
+    "axelarscanBaseUrl": "https://testnet.api.axelarscan.io"
+  },
+  "contracts": {
+    "stellar": {
+      "treasuryPolicy": "CAK6JCTVEZZBEZTURGTC5UCTUUCXWRL456MUB7P3RWP4C5PCCAW6F2CT",
+      "railCctp": "CCPPW5NPAPEZWR6QHL53K5YYUYANU4INLQA2EQXULPLWYN2T7R7ZHXIS",
+      "railLayerzero": "CAERXR7A245GWVDNFLGTYMVEGTV3M7AEMCQUY75OISKXKOOLMNJBTAQR",
+      "railAxelar": "CBLEARTJEXACZGD4LF2P4ZOYM2KIU5A5TIVJ75SNYJLOJ42QZLTAVTDE",
+      "orblzSac": "CBLUMDB4HSDCA7H72VA7ISSFSTWDNLZIJZQD4V4IKBFFTYXLNJXHHHKO",
+      "orbaxIts": "CAI6IJKNKWFTPRIRSPVFN4XSF3UNBAJPBJ7EN4LKFYIS56HD5NBJQJY4"
+    },
+    "sepolia": {
+      "orbitraVault": "0x6d2f3Df176f810D52Da3771F5C391616e79e3bCe",
+      "referenceDeposit": "0xA15a818c7DB36609D94090B682654e8878F786F5",
+      "orbitraTestOft": "0x48b4f43a1f98dcc12a81dda7b2883f5d4dba8342",
+      "orbaxInterchainAsset": "0xd1b6312217c8ce503be60a067a3b70a663941d8a"
+    }
+  }
+}

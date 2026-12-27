@@ -1,4 +1,4 @@
-import type { components } from "@orbitra/generated-types";
+import type { components } from "@tallyrail/generated-types";
 import {
   isValidEvmAddress,
   normalizeSepoliaChainId,
@@ -399,7 +399,7 @@ export class OrbitraSessionClient {
       if (!this.#csrf) {
         throw new SessionError(401, {
           code: "SESSION_REQUIRED",
-          message: "Missing X-Orbitra-CSRF token for session mutation.",
+          message: "Missing CSRF token for session mutation.",
           nextStep: "Connect your wallet and verify SEP-10 authentication.",
           retryable: false,
           traceId: ZERO_TRACE,

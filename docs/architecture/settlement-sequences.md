@@ -99,7 +99,7 @@ sequenceDiagram
   participant Policy as TreasuryPolicy (Stellar)
   participant LZRail as rail-layerzero (EID 40600)
   participant LZNet as DVNs & Executor
-  participant OFT as OrbitraTestOFT (EID 40161)
+  participant OFT as Tallyrail test OFT (EID 40161)
   participant Scan as LayerZero Scan Testnet
   participant Idx as Indexer (crates/indexer)
 

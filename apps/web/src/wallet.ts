@@ -1,4 +1,4 @@
-import type { components } from "@orbitra/generated-types";
+import type { components } from "@tallyrail/generated-types";
 
 const WALLET_MESSAGES = {
   disconnected: "Connect your wallet to continue.",

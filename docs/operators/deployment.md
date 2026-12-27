@@ -48,7 +48,7 @@ The LayerZero and Axelar defaults in `compose.yaml` and `config/testnet.manifest
 1. Apply the migrations, or let the API apply them at startup. Set `ORBITRA_R3_POLICY_WASM_HASH` and `ORBITRA_R3_DEFAULT_RAILS`; without them the create flow answers 503.
 2. Register the organisation and invite a second member, who proposes what the first one approves.
 3. In the web app, create one treasury for LayerZero and one for Axelar. Each gets its own contract and a random epoch. Read the epoch with `epoch()` on the contract.
-4. LayerZero: deploy `OrbitraTestOFT` on Sepolia (endpoint `0x6edce65403992e310a62460808c4b910d972f10f`) and `RailLayerzero` with `--treasury`, `--endpoint`, `--xlm_sac`, `--sac_token` (the `ORBLZ` SAC), `--remote_peer_b32` (the OFT, left-padded) and `--epoch`. Call `setPeer` on the OFT and `set_rails` on the treasury.
+4. LayerZero: deploy Tallyrail test OFT on Sepolia (endpoint `0x6edce65403992e310a62460808c4b910d972f10f`) and `RailLayerzero` with `--treasury`, `--endpoint`, `--xlm_sac`, `--sac_token` (the `ORBLZ` SAC), `--remote_peer_b32` (the OFT, left-padded) and `--epoch`. Call `setPeer` on the OFT and `set_rails` on the treasury.
 5. Axelar: run `scripts/testnet/axelar-deploy-orbax.mjs` with `ORBITRA_EPOCH` set to the treasury epoch, then deploy `RailAxelar` with that token id, salt and epoch, call `set_rails`, and move `ORBAX` to the treasury.
 6. Fund the treasuries. Set every `ORBITRA_LZ_*` and `ORBITRA_AXELAR_*` variable on both the API and the indexer. Set all of them: the six Axelar registration values are accepted only together.
 7. Change the asset and Sepolia token constants in `apps/web/src/client.ts` and rebuild the web app.

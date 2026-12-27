@@ -953,7 +953,7 @@ describe("E08-C (ORB-REQ-031 / INV-031 / T-031) - Wallet, Session, Confirm & Liv
     const buildIdPath = path.join(WEB_DIR, ".next/BUILD_ID");
     assert.ok(
       fs.existsSync(buildIdPath),
-      `Missing ${buildIdPath}. Run pnpm --filter @orbitra/web build --webpack first.`,
+      `Missing ${buildIdPath}. Run pnpm --filter @tallyrail/web build --webpack first.`,
     );
     const nextBin = resolveNextBin();
     const port = await getFreePort();

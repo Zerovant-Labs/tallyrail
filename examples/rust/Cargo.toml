@@ -1,5 +1,5 @@
 [package]
-name = "orbitra"
+name = "tallyrail-example"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -7,6 +7,6 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-orbitra-sdk.workspace = true
+tallyrail-sdk.workspace = true
 reqwest.workspace = true
 tokio.workspace = true

@@ -11,6 +11,13 @@ One treasury. Multiple chains. Verify every outcome.
 
 <br>
 
+### Try it now, no wallet needed
+
+[**Interactive walkthrough**](https://tallyrail.zerovant-labs.tech/judge) (simulated) &nbsp;|&nbsp;
+[**Verify a real testnet settlement**](https://tallyrail.zerovant-labs.tech/verify/d468fe5fa5da2a665350b41d75d605b0fa50fa6f6c743e426c5d81300b17e4a9) (public receipt, 1 test USDC deposited)
+
+<br>
+
 [**Launch testnet app**](https://tallyrail.zerovant-labs.tech/app) &nbsp;|&nbsp;
 [**Documentation**](docs/README.md) &nbsp;|&nbsp;
 [**Demo guide**](docs/DEMO.md) &nbsp;|&nbsp;
@@ -25,7 +32,6 @@ One treasury. Multiple chains. Verify every outcome.
 
 **The transfer arrived, but the deposit failed. Who controls the funds now?** The beneficiary of the claim in Tallyrail vault on Sepolia: they can retry the deposit or reclaim the exact net amount. A deposit rejected for capacity can only be reclaimed, because the capacity is immutable.
 
-- **No wallet:** open [the simulated walkthrough](https://tallyrail.zerovant-labs.tech/judge).
 - **A recorded reclaim:** [`0x2dc8dca3…5785`](https://sepolia.etherscan.io/tx/0x2dc8dca36b22a668eeb139bfb44d0335772a4f22f4d826977143ae13ad835785), from a low-capacity test vault, signed by a scripted wallet ([record](evidence/e01/testnet/cctp-web.md)).
 - **Live on the public site:** a [public settlement receipt](docs/SETTLEMENT_RECEIPT.md) at [`/verify`](https://tallyrail.zerovant-labs.tech/verify), read back there on 2026-12-27. The deposit preflight in the same document has not been checked on the public site. Prior work is listed in the [disclosure](docs/FULL_ORBIT_DISCLOSURE.md).
 - **Stellar tools used:** Soroban contracts, Stellar CLI, `@stellar/stellar-sdk`, SEP-10 sign-in, Stellar Asset Contracts and Circle CCTP V2 on Stellar.

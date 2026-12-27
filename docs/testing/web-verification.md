@@ -322,17 +322,13 @@ Fixed during the run; before these, no transfer on either route could reach `COM
 - The Sepolia `commandId` of a hub delivery is assigned by Axelar. It is read from Axelarscan's child message, not derived.
 - A fresh database lacked migration `0015`, which the indexer needs.
 
-Limits: the Axelar parent to child link and `commandId` come from Axelarscan. The destination log's source chain, sender, token, recipient and amount are checked on Sepolia. No signed record covers these transfers.
+Limits: the Axelar parent to child link and `commandId` come from Axelarscan. The destination log's source chain, sender, token, recipient and amount are checked on Sepolia. These transfers are in the signed `web-current.json`.
 
 ## Signed record
 
 `evidence/e01/testnet/web-release.json` lists the CCTP transactions above, re-read on chain, signed with the Host A key.
 It stays byte for byte as signed, next to the manifest and spec sums it ran against (`web-release.manifest.json`, `web-release.manifest.SHA256SUMS`) and the contracts a run used outside that manifest (`web-release.runs.json`).
 
-`evidence/e01/testnet/web-current.json` covers the current deployment: one CCTP transfer by CLI and the LayerZero and Axelar transfers above, against `web-current.manifest.json`. It is **not signed yet**. The holder of the `orbitra-host-a` key signs it with:
+`evidence/e01/testnet/web-current.json` covers the current deployment: one CCTP transfer by CLI and the LayerZero and Axelar transfers above, against `web-current.manifest.json`. It is signed with the same `orbitra-host-a` key.
 
-```bash
-ssh-keygen -Y sign -n orbitra-release-evidence -f <private-key> evidence/e01/testnet/web-current.json
-```
-
-Check both with `node scripts/web-evidence.mjs verify` (needs network access). It checks each record against its own manifest, and that `web-current.manifest.json` still equals `config/testnet.manifest.json`. It fails until the current record is signed. Each record's limitations list says what it does not cover.
+Check both with `node scripts/web-evidence.mjs verify` (needs network access). It checks each record against its own manifest, and that `web-current.manifest.json` still equals `config/testnet.manifest.json`. Each record's limitations list says what it does not cover.

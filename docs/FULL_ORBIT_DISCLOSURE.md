@@ -55,7 +55,7 @@ Before the snapshot, `git log` shows 168 commits: Dimank92 and DimanK92 146, Ayu
 
 ## Full Orbit pass (started 2026-12-25)
 
-Public settlement receipt and deposit preflight: contract frozen, [checked locally](SETTLEMENT_RECEIPT.md), not on the public site. Status is in the [task register](testing/full-orbit-status.md).
+Public settlement receipt and deposit preflight: contract frozen. The receipt was [read on the public site](SETTLEMENT_RECEIPT.md) on 2026-12-27; the preflight has not been checked there. Status is in the [task register](testing/full-orbit-status.md).
 
 ## Reproduce
 

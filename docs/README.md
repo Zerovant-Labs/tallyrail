@@ -65,7 +65,7 @@ Demo (`2:48`, 1080p, light theme, machine voice, burned-in and `.srt` captions),
 | [Settlement](SETTLEMENT.md) | State machine, delivery versus settlement, reconciliation. |
 | [Settlement and recovery concepts](concepts/settlement-and-recovery.md) | Vault claim summary. |
 | [Recovery](RECOVERY.md) | Retry, reclaim, timelock and replay protection. |
-| [Public settlement receipt](SETTLEMENT_RECEIPT.md) | Read-only receipt and deposit preflight contract. Checked locally, not on the public site. |
+| [Public settlement receipt](SETTLEMENT_RECEIPT.md) | Read-only receipt and deposit preflight contract. One receipt read on the public site on 2026-12-27; preflight checked locally only. |
 | [Full Orbit disclosure](FULL_ORBIT_DISCLOSURE.md) | Event facts and what changed since the earlier snapshot. |
 | [Money, fees and finality](concepts/money-fees-and-finality.md) | Atomic units, precision and fee rules. |
 

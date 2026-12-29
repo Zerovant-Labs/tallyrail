@@ -44,7 +44,7 @@ Each policy governs one source asset, so the `routes` list of a policy only make
 
 ## Current revision (after R2.1)
 
-The `LIVE_VERIFIED` status above and `config/testnet.r2.1.manifest.json` refer to the R2.1 contracts, which the public site uses. `config/testnet.manifest.json` names a newer set ([addresses](reference/contract-addresses.md)). Testnet runs recorded after R2.1, none with a browser extension wallet and none of them on the public site:
+The `LIVE_VERIFIED` status above and `config/testnet.r2.1.manifest.json` refer to the R2.1 contracts. `config/testnet.manifest.json` names a newer set ([addresses](reference/contract-addresses.md)). On 2026-12-29 the public API reported spec digest `ccbe3abfe99b...`, the digest of that file. No testnet transfer through the public site with that manifest's contracts is recorded. Testnet runs recorded after R2.1, none with a browser extension wallet and none of them on the public site:
 
 - **CCTP, both directions, by CLI** (2026-12-23, source `5567fe0`, contracts of that run): [record](../evidence/e01/testnet/cctp-live.md).
 - **CCTP from the web app** (2026-12-23 to 2026-12-25) with the previous `RailCctp`: [record](testing/web-verification.md).
